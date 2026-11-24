@@ -11,7 +11,7 @@ players on the same melee-pc version.
 
 It doesn't claim parity with sighted players: the game's speed, the precision it
 asks for and the complexity of its stages make that out of reach. Even so, I
-think you can have a lot of fun with it. The current best expereince is against
+think you can have a lot of fun with it. The current best experience is against
 a single opponent on a simple stage with items set to low or none. See it in
 action on this [demo video](https://youtu.be/lR8rautqM7Q).
 

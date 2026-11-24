@@ -133,11 +133,16 @@ def test_good_release():
           f"notes do not open with the introduction: {notes[:120]!r}")
     check(f"({url}/ACCESSIBILITY.md)" in notes, "no link to ACCESSIBILITY.md at the tag")
     check(f"({url}/CHANGELOG.md)" in notes, "no link to CHANGELOG.md at the tag")
+    demo = ("See Non-Visual Melee in action in this [demo video](https://youtu.be/lR8rautqM7Q), "
+            "made for the first release, [0.1.0]("
+            "https://github.com/ohylli/non-visual-melee/releases/tag/a11y-v0.1.0).")
+    check(demo in notes, "no demo video line linking the first release")
     check(f"[Download Non-Visual Melee 0.2.0 for Windows]({download})" in notes,
           "no download link to the release's zip")
     check("Windows 10" in notes and "screen reader" in notes and "disc image" in notes,
           "the requirements missing")
-    order = [notes.find(s) for s in ("ACCESSIBILITY.md", "## Download", "[Download",
+    order = [notes.find(s) for s in ("ACCESSIBILITY.md", "demo video", "## Download",
+                                     "[Download",
                                      "Windows 10",
                                      "plays against Non-Visual Melee 0.2.0 and Melee-PC v0.4.2",
                                      "## Changes",
@@ -148,7 +153,8 @@ def test_good_release():
           f"notes' parts missing or out of order: {order}\n{notes}")
     check("Plays online with Melee-PC" not in notes, "the section's own pairing line repeated")
     check("## 0.2.0" not in notes, "the section's heading kept")
-    check("The first beta" not in notes and "0.1.0" not in notes, "the older section leaked in")
+    check("The first beta" not in notes and "v0.4.1" not in notes,
+          "the older section leaked in")
     check(result.outputs == "version=0.2.0\ntitle=Non-Visual Melee 0.2.0 beta\n",
           f"outputs: {result.outputs!r}")
     check(["git", "-C"] == calls[0][:2] and calls[0][3:] == ["merge-base", "--is-ancestor",

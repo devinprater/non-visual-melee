@@ -64,6 +64,12 @@ REQUIREMENTS = (
 )
 
 
+# The demo video, made for the first release: its version links that
+# release's page, so a reader can see what it held.
+DEMO_VIDEO = "https://youtu.be/lR8rautqM7Q"
+DEMO_RELEASE = "0.1.0"
+
+
 class Refusal(Exception):
     """A failed check, its message the line that says why."""
 
@@ -183,11 +189,15 @@ def release_title(fork):
 def release_notes(fork, base, changes, tag, repo):
     at_tag = f"https://github.com/{repo}/blob/{tag}"
     download = f"https://github.com/{repo}/releases/download/{tag}/{ZIP_NAME}"
+    demo_release = f"https://github.com/{repo}/releases/tag/{TAG_PREFIX}{DEMO_RELEASE}"
     return (
         f"{INTRODUCTION}\n"
         "\n"
         f"The [Non-Visual Melee guide]({at_tag}/ACCESSIBILITY.md) says what is accessible "
         "and how to get started. The download includes it as readme.html.\n"
+        "\n"
+        f"See Non-Visual Melee in action in this [demo video]({DEMO_VIDEO}), made for "
+        f"the first release, [{DEMO_RELEASE}]({demo_release}).\n"
         "\n"
         "## Download\n"
         "\n"
