@@ -1,6 +1,6 @@
 # 07 The first release, 0.1.0
 
-Status: ready-for-human
+Status: resolved (2026-11-24)
 Type: task
 Blocked by: 05, 06
 
@@ -25,3 +25,16 @@ The release is published, and the maintainer's findings are recorded below, each
 
 - **A refused check speaks GitHub's own message** (`src/pc/a11y/update_hooks.cpp`, `update_check.cpp`'s `pick_release`). On Windows the base port's WinHTTP fetch ignores the HTTP status, so GitHub's rate limit (60 unauthenticated requests an hour per address) reaches the fork's parser, which now reports it as a failed check, where the base port said "up to date". The status line, the reader and `melee-pc.log` then carry the whole message: "Could not check for updates: API rate limit exceeded for <the player's IP address>. (But here's the good news: Authenticated requests get a higher rate limit. ...)". Options: keep it; cut it at its first sentence (still the address); or a fixed phrase of the fork's for any refusal, such as "Could not check for updates: GitHub refused the check, try again later." Recommended: the fixed phrase, which keeps the address out of logs players send back.
 - **The update banner says the version three times**: "Update available: 0.1.1", the title "Non-Visual Melee 0.1.1 beta", then "A newer version of Non-Visual Melee is available (0.1.1). Download ...". The screen shows all three; the fork owns the description's words (`update_check.cpp`'s `description`), so it could drop its version. Recommended: judge it by ear with the kept `0.0.0` zip above, then decide.
+
+### The release (2026-11-24)
+
+Non-Visual Melee 0.1.0 beta was published with `/release` from `dev` at `e19530c6`, tagged `a11y-v0.1.0`, playing online with Melee-PC v0.4.2. The tag build passed, `releases/latest` reaches 0.1.0, and the notes' download link finds the zip.
+
+The maintainer's findings:
+
+- **The notes and the documents** work by ear: headings, links and the rest of the release page, `readme.html` and `changelog.html`.
+- **The update notice**: a saved `ci-latest` build said 0.1.0 is available, and the launcher's buttons led to the 0.1.0 release.
+- **The draft's notes** were edited on GitHub before publishing to add the demo video; the line is now in `tools/a11y/release_notes.py` for every release, with 0.1.0 named and linked as the release it was made for.
+- **The review notes above**: a refused check names no address since `42c06744`. The update banner's version said three times was heard with the update notice, and no change was asked.
+
+Filed from the release: the release skill's gaps, fixed in `.claude/skills/release/SKILL.md`, and the CI actions' Node.js 20 deprecation, issue 08.
