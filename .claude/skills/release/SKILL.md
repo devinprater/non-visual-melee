@@ -25,7 +25,7 @@ Ready when: the current branch is `dev` with nothing in `git status --porcelain`
 
 ### 2. Ask for the bump
 
-Ask for a minor bump (new features) or a patch bump (fixes alone), showing the version each gives from `FORK_VERSION` (from 0.1.0: minor 0.2.0, patch 0.1.1) and the base version it will play online with. A major bump only when the maintainer asks for it; from 1.0.0 the release's title drops "beta".
+Ask for a minor bump (new features) or a patch bump (fixes alone), showing the version each gives from `FORK_VERSION` (from 0.1.0: minor 0.2.0, patch 0.1.1) and the base version it will play online with. A version the maintainer named when invoking the skill answers this when it is one of the two: say which bump it is and the base version, and go on. A major bump only when the maintainer asks for it; from 1.0.0 the release's title drops "beta".
 
 ### 3. Commit the release on dev
 
@@ -57,7 +57,7 @@ gh run list --workflow a11y.yml --branch a11y-v<version> --event push --limit 1 
 gh run watch <databaseId> --exit-status --compact --interval 60
 ```
 
-The run is listed within seconds of the push; list again until it is. The watch lasts as long as the Windows build, about twenty minutes, so run it in the background and wait for its exit. Exit 0 means it passed: `gh run view <databaseId>` shows "Check the release", "Windows (x86_64)" and "Draft the release" passed, the macOS jobs and "Publish ci-latest" skipped. Any other exit: "When it fails".
+The run is listed within seconds of the push; list again until it is. The watch lasts as long as the Windows build, about ten minutes, so run it in the background and wait for its exit. Exit 0 means it passed: `gh run view <databaseId>` shows "Check the release", "Windows (x86_64)" and "Draft the release" passed, the macOS jobs and "Publish ci-latest" skipped. Any other exit: "When it fails".
 
 ### 6. Check the draft
 
@@ -75,19 +75,29 @@ The draft is right when:
 - `diff -B` prints nothing: the notes are the pre-flight's;
 - the zip's listing holds `melee-windows-x86_64/melee.exe` with `readme.html` and `changelog.html` beside it. The zip is listed, never extracted or run.
 
-Then show the maintainer the notes as `gh release view a11y-v<version>` prints them, say what was checked, and ask whether to publish.
+Then show the maintainer the notes as `gh release view a11y-v<version>` prints them, say what was checked, and ask whether to publish. Tell them too that a draft lives at a temporary `untagged-…` address, the `url` that command prints: until it is published, the notes' download link finds nothing, while their links to the guide and the changelog at the tag already work.
+
+The maintainer may edit the draft's notes on GitHub before answering.
 
 ### 7. Publish
 
-On the maintainer's yes:
+On the maintainer's yes, first read the notes again:
+
+```
+gh release view a11y-v<version> --json body --jq .body > <scratch>/draft-<version>.md
+diff -B --strip-trailing-cr <scratch>/notes-<version>.md <scratch>/draft-<version>.md
+```
+
+A difference is the maintainer's edit: show it to them. Publishing keeps it, on this release alone, since the next release's notes are made afresh by `release_notes.py` from `CHANGELOG.md`; ask whether it belongs in either for later releases, and make that change on `dev` after publishing, on their yes. Then publish:
 
 ```
 gh release edit a11y-v<version> --draft=false --latest
 gh api repos/ohylli/non-visual-melee/releases/latest --jq .tag_name
+curl -sIL -o /dev/null -w "%{http_code}\n" https://github.com/ohylli/non-visual-melee/releases/download/a11y-v<version>/NonVisualMelee-Windows-x86_64.zip
 gh release view a11y-v<version> --json url --jq .url
 ```
 
-Published when the second command prints `a11y-v<version>`: `releases/latest`, the link `ACCESSIBILITY.md` gives players, reaches the release. Give the maintainer the release's link, and remove `<scratch>/release-<version>`.
+Published when the second command prints `a11y-v<version>`, so `releases/latest`, the link `ACCESSIBILITY.md` gives players, reaches the release, and the third prints `200`, so the notes' download link finds the zip. Give the maintainer the release's link, and remove `<scratch>/release-<version>`.
 
 A no leaves the draft as it is, seen by no player: ask what should change, and go on as "When it fails" says for a wrong draft.
 
@@ -120,3 +130,7 @@ To start again, ask the maintainer's yes for each removal, naming it:
 Then fix the problem on `dev` (a hotfix: on `master`) in new commits, since the release commit is already pushed, and run the release again from step 4. The version keeps its number and its section, as no release of it was published: a fix players meet goes into that section, and its date becomes today's if the day has changed. Until then `master` on GitHub stands ahead of the last release.
 
 A published release is never deleted or replaced: a broken one is fixed by the next patch, as a hotfix.
+
+## Improving this skill
+
+Each run tests this file. When a run meets something it leaves out (a question the maintainer had to ask, a step done by hand, a check worth keeping, a figure grown stale), propose the change to this file once the release is published or abandoned: name what happened and the wording you would add, and edit it on the maintainer's yes, in its own commit on `dev`.
