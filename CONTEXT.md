@@ -174,6 +174,10 @@ _Avoid_: Rules menu, rules screen (when the whole group is meant), options
 The native menu Training shows while the match is paused: a column of rows, most holding a value (Speed, Item, the CPUs), the rest an action that A carries out (spawning the chosen item, Reset, Finish).
 _Avoid_: Pause menu (Training's pause is this menu; a VS pause has none), training pause screen
 
+**Pause screen**:
+What a match outside Training shows while it is paused: the pausing player's badge and the hints for the keys the mode allows there, such as Z to retry and L+R+A+Start to reset. It has no rows to move between.
+_Avoid_: Pause menu (it is not one), pause overlay
+
 **Entry**:
 One line of a tree screen that the player can choose.
 _Avoid_: Item (the game has items in matches), option, row, button
@@ -291,6 +295,28 @@ _Avoid_: Confirmed, done, finished
 **Reading cursor**:
 The fork's own place in a stats panel's page, which the D-pad moves row by row and from player to player while the game's panels keep their own pages and scroll.
 _Avoid_: Virtual cursor, review cursor, focus
+
+### Home-Run Contest
+
+**Distance**:
+How far Sandbag has flown past the end of the Home-Run Contest's platform, in the game's own unit ("Ft." in English, metres in Japanese), as the distance meter shows it.
+_Avoid_: Score, length, range
+
+**Distance meter**:
+The Home-Run Contest's counter at the top right of the match, counting the distance up as Sandbag flies and growing into the big centred panel once the result is final.
+_Avoid_: Distance counter, odometer, score display
+
+**Contest result**:
+How an attempt at the Home-Run Contest ended, once Sandbag has come to rest: a distance, marked "New record" when it beats the character's high score, or "No Distance" when Sandbag never left the platform.
+_Avoid_: Score, final distance (when "No Distance" is included), outcome (the decomp's word for how a match ended)
+
+**Distance announcement**:
+A match announcement of the distance while Sandbag is still flying, each replacing the one before, until the contest result interrupts the last.
+_Avoid_: Live distance, distance callout, flight announcement
+
+**High score**:
+A character's best distance, which Home-Run Contest character select shows for the character the coin is on; the **total high score** beside it is the sum over all characters.
+_Avoid_: Record (the game's word only in its "New record" tag), best, personal best
 
 ### Items
 
