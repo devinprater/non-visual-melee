@@ -86,7 +86,16 @@ MatchAnnouncementSettings::MatchAnnouncementSettings(ValueModel& model)
       m_settle(group(model).add_number(NumberSpec{"damage_settle", "Damage settle time",
           "How long a player's damage must hold still before it is said, so a combo says only "
           "where it ends.",
-          "s", 0.6f, 0.0f, 3.0f, 0.1f})) {}
+          "s", 0.6f, 0.0f, 3.0f, 0.1f})),
+      m_home_run_distance(
+          group(model).add_switch(SwitchSpec{"home_run_distance", "Home-Run Contest distance",
+              "Says Sandbag's distance as it flies in the Home-Run Contest, the distance meter's "
+              "number, on the screen reader. Off, only the contest result is said.",
+              true})),
+      m_distance_pace(group(model).add_number(
+          NumberSpec{"home_run_distance_pace", "Home-Run Contest distance pace",
+              "The least time between two of the Home-Run Contest's distance announcements.", "s",
+              1.0f, 0.2f, 5.0f, 0.1f})) {}
 
 MatchAnnouncementValues MatchAnnouncementSettings::values() const {
     MatchAnnouncementValues values;
@@ -102,6 +111,9 @@ MatchAnnouncementValues MatchAnnouncementSettings::values() const {
     values.item_pickups = m_item_pickups.on();
     values.settle =
         std::chrono::duration_cast<Clock::duration>(std::chrono::duration<float>(m_settle.value()));
+    values.home_run_distance = m_home_run_distance.on();
+    values.distance_pace = std::chrono::duration_cast<Clock::duration>(
+        std::chrono::duration<float>(m_distance_pace.value()));
     return values;
 }
 

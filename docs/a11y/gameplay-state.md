@@ -60,7 +60,7 @@ The match scene (`GS_VS`) is shared by VS, Classic, Target Test and more (`nativ
 
 ### The tick hook
 
-The fork's hook is there: `pc_a11y_match_tick(held_mask)`, right after `pc_slp_tick_end`, with the same mask. It runs in every scene that ticks, menus included, and again for each tick a rollback re-runs, which `hooks.cpp` keeps silent. `a11y_game_match_state` (`game_access.c`) reads the match from it into a snapshot, and the match cues work from that (`cues.md`). In the Training scene it also hands the Training menu to its reader, with the cues on or off (`native-menus.md`, "The Training menu in detail"), and on results it hands the results scene to its reader (`native-menus.md`, "Results in detail"). In every scene it reads the HUD for the match announcements ([The HUD](#the-hud)), which the scene hook resets, each match being a scene of its own. Whether a match is on is the snapshot's to say: the local player's slot must have a fighter, and that fighter must be on the live fighter list, which is empty outside a match. The second test keeps a slot's pointer from being followed should it outlive its fighter; the player slots are static and survive every scene.
+The fork's hook is there: `pc_a11y_match_tick(held_mask)`, right after `pc_slp_tick_end`, with the same mask. It runs in every scene that ticks, menus included, and again for each tick a rollback re-runs, which `hooks.cpp` keeps silent. `a11y_game_match_state` (`game_access.c`) reads the match from it into a snapshot, and the match cues work from that (`cues.md`). In the Training scene it also hands the Training menu to its reader, with the cues on or off (`native-menus.md`, "The Training menu in detail"), and on results it hands the results scene to its reader (`native-menus.md`, "Results in detail"). In every scene it reads the HUD for the match announcements ([The HUD](#the-hud)), which the scene hook resets, each match being a scene of its own. It reads the Home-Run Contest's meter and state the same way ([The Home-Run Contest](#the-home-run-contest)). Whether a match is on is the snapshot's to say: the local player's slot must have a fighter, and that fighter must be on the live fighter list, which is empty outside a match. The second test keeps a slot's pointer from being followed should it outlive its fighter; the player slots are static and survive every scene.
 
 ### Pause, freezes and slow motion
 
@@ -446,6 +446,34 @@ So the fork's **loose** is grabbable, or a touch item, and neither held nor thro
 `StartMeleeRules.item_freq` is -1 when items are off and 0 to 4 for Very Low to Very High; `Item_80266F3C()` asks "items on?". Stage items and character items exist even with items off. Online, a session plays player 1's VS rules, items included (`netplay.md`, "Rules in a session"); Ranked forces items off (`rankedRules`, `gmonlinemode.c`).
 
 A VS match started from character select has items on at the rules' default frequency, Medium, so the drive scripts' VS matches meet them (a Capsule after about 12 seconds on Fourside, measured); the debug match (`MELEE_DEBUG_VS`) has them off, since `onEnterDebugVs` sets `item_freq` to -1, and no environment variable changes that. At Very High, set on Item Switch's frequency strip, Final Destination gets an item every three or four seconds from spawn points 25 units apart, and a level 9 CPU takes one within about half a minute (`tools/a11y/match_items_vs.drive`).
+
+## The Home-Run Contest
+
+The Home-Run Contest (`GM_HOME_RUN_CONTEST`) is one match per attempt: Fox, or whoever was chosen, against Sandbag in player slot 1, a CPU that never moves by itself, on a platform with the Home-Run Bat lying behind the player. There is no GO, GAME! or TIME!; the timer counts down from 10 seconds and the match ends only once the contest result is final. `gm_180A.c` runs it: its match init (`fn_80181708`) resets the contest state and makes the distance meter, whose proc (`fn_80180C60`) moves the contest on as well as drawing, and a proc of its own (`fn_80181598`) ends the match.
+
+### The distance and its units
+
+- **The distance** is how far Sandbag is past the platform's end. The stage measures it each tick (`grHomeRun_8021EA30`) and keeps it in centimetres (`Ground_801C57F0(0)`), never below 0.
+- **The meter** takes it in tenths of a metre each tick and keeps that (`gm_80180AE4()` hands it back in centimetres). It draws tenths of a foot when the saved language is US (`lbLang_IsSavedLanguageUS`), through a `(f32)` and an `(f64)` division by 0.304788, otherwise tenths of a metre, capped at 9999.9. Character select asks the other question, metres only for Japanese (`native-menus.md`, "The record panel"), so each screen is read in its own unit; on this port a PAL disc reads as US.
+- **The tick sound** plays each time the distance passes another whole unit.
+
+### The contest state
+
+`lbl_80472E48`'s bit fields, file-static, by the meter's proc:
+
+- **Watching** (`b76`): time is up (the timer showing 0:00.00, `gm_8016AEEC` and `gm_8016AEFC`), or Sandbag has landed past the edge (`Ground_801C1DC0`, which also sets `b54`). Time-up hides the timer and turns P1's input off (`Player_80031790(0)`).
+- **Final** (`b32`): after a landing, once the distance has held for 60 ticks; after time-up with no landing, once it has held for 120.
+- **"No Distance"** (`b10`): final at 0, or final after time-up with no landing, whatever the distance. The match-end proc plays its sounds and moves it on to 2, so it is "nonzero", not 1.
+- **The end**: after "No Distance", 240 ticks later or on P1's A after 60; after a distance, the same through its own counter (`xC`), which also raises the character's high score (`x14`, tenths of a metre, saved in centimetres at match exit by `gm_80180BA0`).
+- **Paused**, the match-end proc returns at once, so the result's counters stand still.
+
+### The new-record decision
+
+On the tick the result is final and not "No Distance", the meter's proc compares the distance with the character's high score as the contest loaded it (`x14`). Only a greater distance shows the NEW RECORD joint and plays its sounds, once, through the flag `lbl_804D65D4`; an equal one shows nothing (seen in a run). The high score itself is raised only at the match's end, so a comparison of the fork's own, against the saved high score, could race it: the fork reads the game's flag.
+
+### How the fork reads it
+
+`a11y_game_home_run` (`game_access.c`) fills `A11yHomeRun` from the tick hook: whether the contest's match is on (the game mode and a fighter on the live list, since the contest state keeps the last attempt's afterwards, on character select too), the pause word, the meter's tenths and unit computed from `gm_80180AE4()` as the meter computes them, and the three bits. The bits are file-static, so `gm_180A.c` holds one line of the fork's, `gm_a11y_HomeRunState`, marked `a11y`, which packs them. `HomeRunSpeech` (`home_run_speech.cpp`) says the distance announcements and the result.
 
 ## Sizes measured
 

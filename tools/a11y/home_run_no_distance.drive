@@ -1,0 +1,43 @@
+# The Home-Run Contest's "No Distance", on a card of the run's own
+# (drive.py --card): Fox stands still for the whole attempt, so Sandbag never
+# leaves the platform and the meter stays at 0.0 Ft. Time-up turns P1's
+# input off and the game waits for Sandbag to hold still before the result,
+# "No Distance.", with no distance announcement before it; the return to
+# character select keeps Fox's high score at 0.0 Ft.
+#   python tools/a11y/drive.py tools/a11y/home_run_no_distance.drive --card
+
+wait 'Create Game Data\? Yes\.'
+press A
+wait 'Game Data has been created\.'
+press A
+wait '"Opening movie\. Press Start to skip\."$' 60
+press Start until '"Title screen\. Press Start\."' 10
+sleep 1
+press Start until '"Main Menu\. 1-P Mode\.' 10
+sleep 1.5
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. '
+press Down
+wait '"Stadium\. '
+press A
+wait '"Stadium\. Target Test\. '
+sleep 0.3
+press Down
+wait '"Home-Run Contest\. '
+sleep 1
+press A
+wait ': "Home-Run Contest character select\. Player 1, no character\. Total high score 0\.0 Ft\."$'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox\. High score 0\.0 Ft\."$'
+wait 'glide to "Fox" ended after \d+ frames: arrived'
+press A
+wait ': "Ready to fight\. Press Start\."$'
+press Start
+wait 'cue your position start'
+wait 'speak interrupt \(off\): "No Distance\."$' 20
+absent 'speak interrupt \(off\): "\d+\.\d"$'
+wait ': "Home-Run Contest character select\. Player 1, Fox\. High score 0\.0 Ft\. Total high score 0\.0 Ft\."$' 20

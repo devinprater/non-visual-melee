@@ -30,6 +30,10 @@ Script steps, one per line (or ';'-separated with -c), '#' starts a comment:
   type TEXT                      type TEXT, one SDL text event a character
   gamepad BUTTON [BUTTON...]     press and release each gamepad button in turn
                                  as an SDL gamepad event, likewise
+  absent RE                      fail if a line from the last press through
+                                 the line the last wait matched matches RE:
+                                 after a press and a wait for its outcome,
+                                 nothing else came first
   ini RE [SECONDS]               wait until a line of the run's accessibility
                                  settings file (a11y.ini, below) matches RE
                                  (default 5)
@@ -710,6 +714,9 @@ class Game:
         self.args = args
         self.name = name
         self.cursor = 0
+        # Where the last press, search, key, gamepad or type step started
+        # reading: the first line absent checks.
+        self.pressed = 0
         self.captured = {}
         full_env = dict(os.environ)
         pipe_name = rf"\\.\pipe\melee-drive-{os.getpid()}" + (f"-{name}" if name else "")
@@ -870,7 +877,7 @@ class Game:
         self.note(" ".join(words))
         if cmd == "press" and rest:
             keys, hold, until, times, every = parse_press(rest, captured)
-            self.cursor = output.mark()
+            self.cursor = self.pressed = output.mark()
             for n in range(1, times + 1):
                 self.press(keys, hold)
                 if until is None:
@@ -885,7 +892,7 @@ class Game:
         elif cmd == "search" and len(rest) >= 2:
             rx = pattern(rest[0], captured)
             presses = parse_search(rest[1:])
-            self.cursor = output.mark()
+            self.cursor = self.pressed = output.mark()
             for n, keys in enumerate(presses, 1):
                 mark = output.mark()
                 self.press(keys, 120)
@@ -904,13 +911,20 @@ class Game:
             if i is None:
                 raise ScriptError(f"timed out after {timeout:g} s waiting for {rest[0]!r}")
             self.cursor = self.matched(rx, i)
+        elif cmd == "absent" and len(rest) == 1:
+            rx = pattern(rest[0], captured)
+            with output.cond:
+                seen = output.lines[self.pressed:self.cursor]
+            for line in seen:
+                if rx.search(line):
+                    raise ScriptError(f"{rest[0]!r} matched before the last wait's line: {line}")
         elif cmd in ("key", "gamepad") and rest:
-            self.cursor = output.mark()
+            self.cursor = self.pressed = output.mark()
             for name in rest:
                 self.check_press(cmd, name)
                 self.push(f"{cmd} {name}", 2)  # a press and its release
         elif cmd == "type" and len(rest) == 1:
-            self.cursor = output.mark()
+            self.cursor = self.pressed = output.mark()
             self.push(f"text {rest[0]}", len(rest[0]))  # one event a character
         elif cmd == "ini" and len(rest) in (1, 2):
             rx = pattern(rest[0], captured)

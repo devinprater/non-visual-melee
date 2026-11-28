@@ -1318,6 +1318,26 @@ void the_rows() {
     assert(settings.values().item_pickups);
     model.set(*pickups, 0.0f);
     assert(!settings.values().item_pickups && !settings.values().item_appearances);
+
+    /* The Home-Run Contest's distance announcements: their switch, on by
+     * default, and their pace, tuning values after the settle time, each
+     * read live. */
+    const a11y::NamedValue* distance =
+        model.find(a11y::MatchAnnouncementSettings::kHomeRunDistanceKey);
+    const a11y::NamedValue* pace = model.find(a11y::MatchAnnouncementSettings::kDistancePaceKey);
+    assert(distance != nullptr && !distance->shown && distance->kind == a11y::ValueKind::toggle);
+    assert(distance->default_value == 1.0f);
+    assert(pace != nullptr && !pace->shown && pace->kind == a11y::ValueKind::number);
+    assert(text.find("damage_settle = ") < text.find("match_announcements.home_run_distance = ") &&
+           text.find("match_announcements.home_run_distance = ") <
+               text.find("match_announcements.home_run_distance_pace = "));
+    assert(settings.values().home_run_distance);
+    assert(settings.values().distance_pace == std::chrono::duration_cast<a11y::Clock::duration>(
+                                                  std::chrono::duration<float>(pace->value)));
+    model.set(*distance, 0.0f);
+    assert(!settings.values().home_run_distance);
+    model.set(*pace, 2.5f);
+    assert(settings.values().distance_pace == std::chrono::milliseconds(2500));
 }
 
 }  // namespace

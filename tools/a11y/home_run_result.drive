@@ -1,0 +1,72 @@
+# The Home-Run Contest's distance announcements and contest result, on a
+# card of the run's own (drive.py --card), so Fox's high score starts at 0.
+# Two attempts with the Home-Run Bat: Fox rolls back onto the bat behind
+# him and takes it (A), rolls forward to Sandbag's left, which turns him
+# about, and swings it with a forward smash to the right. Each roll goes a
+# fixed way, and one hit on Sandbag at 0% sends it as far each time, so both
+# attempts score the same distance (368.7 Ft. seen), where css_home_run.drive's
+# jabs and tilts vary with their timing. The first says the distance meter's
+# number as Sandbag flies, rising, then the result with "New record."; the
+# second, started from the return's Ready to fight, equals the high score, so
+# its result has no "New record." It is pinned to the first's distance.
+#   python tools/a11y/drive.py tools/a11y/home_run_result.drive --card
+
+wait 'Create Game Data\? Yes\.'
+press A
+wait 'Game Data has been created\.'
+press A
+wait '"Opening movie\. Press Start to skip\."$' 60
+press Start until '"Title screen\. Press Start\."' 10
+sleep 1
+press Start until '"Main Menu\. 1-P Mode\.' 10
+sleep 1.5
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. '
+press Down
+wait '"Stadium\. '
+press A
+wait '"Stadium\. Target Test\. '
+sleep 0.3
+press Down
+wait '"Home-Run Contest\. '
+sleep 1
+press A
+wait ': "Home-Run Contest character select\. Player 1, no character\. Total high score 0\.0 Ft\."$'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox\. High score 0\.0 Ft\."$'
+wait 'glide to "Fox" ended after \d+ frames: arrived'
+press A
+wait ': "Ready to fight\. Press Start\."$'
+press Start
+wait 'cue your position start'
+sleep 2.6
+press R+Left 150
+sleep 0.8
+press A
+sleep 0.6
+press R+Right 150
+sleep 0.8
+press Right+A
+wait 'speak interrupt \(off\): "\d+\.\d"$' 10
+wait 'speak interrupt \(off\): "\d+\.\d"$' 5
+wait 'speak interrupt \(off\): "(?P<distance>\d+\.\d) Ft\. New record\."$' 30
+wait ': "Home-Run Contest character select\. Player 1, Fox\. High score %distance% Ft\. Total high score %distance% Ft\."$' 20
+wait 'speak queue \(off\): "Ready to fight\. Press Start\."$'
+sleep 1
+press Start
+wait 'cue your position start'
+sleep 2.6
+press R+Left 150
+sleep 0.8
+press A
+sleep 0.6
+press R+Right 150
+sleep 0.8
+press Right+A
+wait 'speak interrupt \(off\): "\d+\.\d"$' 10
+wait 'speak interrupt \(off\): "%distance% Ft\."$' 30
+wait ': "Home-Run Contest character select\. Player 1, Fox\. High score %distance% Ft\. Total high score %distance% Ft\."$' 20

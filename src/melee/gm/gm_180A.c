@@ -352,3 +352,4 @@ void gm_80181A00(s32 arg0, s32 arg1)
     lbl_80472E48.unk_4 = arg0;
     lbl_80472E48.unk_8 = arg1;
 }
+int gm_a11y_HomeRunState(void) { return (lbl_80472E48.b32 != 0) | (lbl_80472E48.b10 != 0) << 1 | (lbl_804D65D4 != 0) << 2; } /* a11y: the contest state, for the fork's reader (game_access.c) */

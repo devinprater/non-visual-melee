@@ -86,6 +86,12 @@ struct MatchAnnouncementValues {
     bool item_pickups = true;
     /* How long a figure must hold still before it is said. */
     Clock::duration settle = std::chrono::milliseconds(600);
+    /* Off, the Home-Run Contest's distance announcements are not said
+     * (HomeRunSpeech, home_run_speech.hpp); the contest result still is. A
+     * tuning value. */
+    bool home_run_distance = true;
+    /* The least time between two distance announcements. A tuning value. */
+    Clock::duration distance_pace = std::chrono::milliseconds(1000);
 };
 
 class MatchAnnouncer {

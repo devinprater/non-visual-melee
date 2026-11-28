@@ -24,6 +24,7 @@
 #include <melee/gm/gm_1A3F.h>
 #include <melee/gm/gmmain_lib.h>
 #include <melee/gm/gmonlinemode.h>
+#include <melee/gm/gmregclear.h>
 #include <melee/gm/gmresult.h>
 #include <melee/gm/gmscene.h>
 #include <melee/gm/gmvs.h>
@@ -1620,4 +1621,35 @@ void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
     out->timer_seconds = scene->timer_seconds > 0x7FFFFFFFu ? -1 : (int)scene->timer_seconds;
     out->timer_frames = scene->unk_2C;
     out->you = match_your_slot(local_port, online);
+}
+
+/* The contest state's bits, from the fork's one line in gm_180A.c, where it
+ * is file-static: 1 final (b32), 2 "No Distance" (b10), 4 the new-record
+ * decision (lbl_804D65D4). */
+int gm_a11y_HomeRunState(void);
+
+void a11y_game_home_run(A11yHomeRun* out) {
+    memset(out, 0, sizeof(*out));
+    if (gm_GetCurrentGameMode() != GM_HOME_RUN_CONTEST) {
+        return;
+    }
+    for (int slot = 0; slot < Gm_Player_NumMax && !out->match; slot++) {
+        out->match = match_fighter(slot) != NULL;
+    }
+    if (!out->match) {
+        return;
+    }
+    out->paused = gm_801A4624() != 0;
+    /* As fn_80180C60 draws it: the distance in tenths of a metre
+     * (gm_80180AE4 hands it over in centimetres), in tenths of a foot on a
+     * US saved language, through the same casts, then capped. */
+    s32 dist = gm_80180AE4() / 10;
+    bool feet = lbLang_IsSavedLanguageUS();
+    s32 shown = feet ? (s32)((f64)(f32)dist / 0.304788) : dist;
+    out->tenths = shown > 99999 ? 99999 : shown;
+    out->unit = feet ? A11Y_FEET : A11Y_METRES;
+    int state = gm_a11y_HomeRunState();
+    out->final = (state & 1) != 0;
+    out->no_distance = (state & 2) != 0;
+    out->new_record = (state & 4) != 0;
 }

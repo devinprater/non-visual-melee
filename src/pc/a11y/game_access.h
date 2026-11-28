@@ -1195,6 +1195,39 @@ typedef struct A11yMatchHud {
  * local player plays on. Reads only. */
 void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out);
 
+/* The Home-Run Contest's match (GM_HOME_RUN_CONTEST), read once a tick by its
+ * reader (.scratch/home-run-contest/spec.md; primer
+ * docs/a11y/gameplay-state.md, "The Home-Run Contest"): the distance meter
+ * and the contest state, from gm_180A.c, whose match init resets both. */
+typedef struct A11yHomeRun {
+    /* The contest's match is on: the game mode, and a fighter on the live
+     * fighter list. Nothing below is filled otherwise; outside the match the
+     * contest state keeps the last attempt's. */
+    bool match;
+    /* The pause word, as A11yMatchState.paused. */
+    bool paused;
+    /* The distance meter as fn_80180C60 draws it this tick, in tenths of its
+     * unit: Sandbag's distance past the platform's end, capped at 9999.9.
+     * 0 while Sandbag is on the platform. */
+    int tenths;
+    /* The meter's own question: feet when the saved language is US. */
+    A11yDistanceUnit unit;
+    /* The contest result is final (lbl_80472E48.b32): the distance held
+     * still after the landing, or after time-up without one. */
+    bool final;
+    /* The result is "No Distance" (b10): final at 0, or after time-up
+     * without a landing. */
+    bool no_distance;
+    /* The game's own new-record decision (lbl_804D65D4), made on the tick
+     * the result is final: the distance beat the character's high score,
+     * so the NEW RECORD tag shows and its sound plays once. */
+    bool new_record;
+} A11yHomeRun;
+
+/* Fills the snapshot after a simulated tick (pc_a11y_match_tick), in any
+ * scene. Reads only. */
+void a11y_game_home_run(A11yHomeRun* out);
+
 #ifdef __cplusplus
 }
 #endif

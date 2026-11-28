@@ -30,7 +30,7 @@ Melee's [discord channel](https://discord.gg/muRgv2GYHe) on the Accessibility di
 
 With the features below, these modes are accessible:
 
-- **1P Mode:** Training Mode and Multi-Man Melee.
+- **1P Mode:** Training Mode, Multi-Man Melee and the Home-Run Contest.
 - **VS. Mode on one computer:** Melee and Special Melee.
 - **VS. Mode online:** Direct Connect with a friend's connect code, and LAN
   play with players on the same network.
@@ -82,6 +82,13 @@ voice about everyone else, teammates included.
   reader names each item as it appears.
 - **Time left.** In a timed match, your screen reader says the time left at
   each whole minute and at 30 seconds.
+- **Home-Run Contest.** As Sandbag flies, your screen reader says its
+  distance every so often, the number on the game's distance meter, then the
+  result once Sandbag comes to rest: the distance with its unit ("368.7
+  Ft."), "New record" after it when it beats the character's high score, or
+  "No Distance" when Sandbag never left the platform. Opponents' damage says
+  Sandbag's damage as you hit it, and the audio cues follow Sandbag and the
+  Home-Run Bat as they follow an opponent and an item.
 - **The voices.** Windows' own OneCore voices, the ones Narrator uses, Zira
   for you and Mark for the opponents by default.
 - **The settings.** In the accessibility settings you can pick any OneCore
@@ -127,10 +134,8 @@ These parts of the game are not accessible yet:
     screen, are not read.
   - **Adventure.**
   - **Event Match.** Its menu of events is not read.
-  - **Stadium:** Home-Run Contest and Target Test. Multi-Man Melee is
-    accessible. The Home-Run Contest's character select says the high
-    scores, and its matches have the cues and Sandbag's damage, but the
-    distance and the result are not said yet.
+  - **Stadium:** Target Test. Multi-Man Melee and the Home-Run Contest are
+    accessible.
 - **VS. Mode:** Tournament.
 - **Online:** Ranked and Unranked matchmaking, and the Profile screen.
 - **Trophies:** everything under the Trophies menu.

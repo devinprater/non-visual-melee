@@ -8,8 +8,9 @@
  * rows the voices register (VoiceSettings); Your damage and Opponents' damage,
  * each a choice of Off, Every change or Thresholds; the Damage interval both
  * share; Your stocks, Opponents' stocks, Teammates, Time left, Item
- * appearances and Item pickups, switches; and the settle time, a tuning
- * value.
+ * appearances and Item pickups, switches; and the tuning values: the
+ * settle time, and the Home-Run Contest's distance announcements' switch and
+ * pace (home_run_speech.hpp).
  * The announcer reads them as they stand each tick, so a change takes effect
  * at once. Game thread only. */
 #pragma once
@@ -42,6 +43,8 @@ public:
     static constexpr const char* kTimeLeftKey = "match_announcements.time_left";
     static constexpr const char* kItemAppearancesKey = "match_announcements.item_appearances";
     static constexpr const char* kItemPickupsKey = "match_announcements.item_pickups";
+    static constexpr const char* kHomeRunDistanceKey = "match_announcements.home_run_distance";
+    static constexpr const char* kDistancePaceKey = "match_announcements.home_run_distance_pace";
 
 private:
     Switch m_on;
@@ -57,6 +60,8 @@ private:
     Switch m_item_appearances;
     Switch m_item_pickups;
     Number m_settle;
+    Switch m_home_run_distance;
+    Number m_distance_pace;
 };
 
 }  // namespace a11y

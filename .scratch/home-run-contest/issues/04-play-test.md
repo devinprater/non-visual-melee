@@ -16,6 +16,9 @@ The maintainer plays the Home-Run Contest with NVDA and judges the wording and p
   - Is the pace right for a short tap and for a long hit?
   - Do the tenths help or clutter? Whole units are the fallback.
   - Do they sit well with the meter's own tick sound?
+  - The pace is `match_announcements.home_run_distance_pace` in `a11y.ini`, a tuning value, read live, so it can be set mid-session; `match_announcements.home_run_distance` switches them off.
+  - Turning Match announcements off silences them too (02's choice, like Time left), while the result is still said: is that right?
+  - A long hit to try: take the Home-Run Bat behind you and swing it at Sandbag (forward smash); it flew 368.7 Ft. in the drive runs.
 - **The contest result.** Listen for "10.4 Ft.", "New record" against the game's own sound, and "No Distance."
 - **The pause screen.**
   - Hear "Paused. Z, retry. L+R+A+Start, reset."

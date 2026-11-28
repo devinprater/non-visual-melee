@@ -8,6 +8,7 @@
 #include "fork_version.hpp"
 #include "game_access.h"
 #include "game_text.hpp"
+#include "home_run_speech.hpp"
 #include "item_appearance.hpp"
 #include "launcher_speech.hpp"
 #include "lobby_speech.hpp"
@@ -75,6 +76,9 @@ std::unique_ptr<a11y::VoiceSettings> s_voice_settings;
 std::unique_ptr<a11y::MatchAnnouncer> s_match_announcer;
 std::unique_ptr<a11y::AppearanceAnnouncement> s_appearances;
 std::unique_ptr<a11y::MatchAnnouncementSettings> s_match_settings;
+/* The Home-Run Contest's distance and result, beside the match
+ * announcements, under their values. */
+std::unique_ptr<a11y::HomeRunSpeech> s_home_run;
 /* The launcher's master volume with mute applied, kept from before the
  * engine opens. */
 float s_master_volume = 1.0f;
@@ -299,6 +303,7 @@ extern "C" void pc_a11y_init(void) {
     s_unlock = std::make_unique<a11y::UnlockSpeech>(*s_speech, game_text, a11y_game_prize_string);
     s_match_announcer = std::make_unique<a11y::MatchAnnouncer>(*s_speech);
     s_appearances = std::make_unique<a11y::AppearanceAnnouncement>(*s_speech);
+    s_home_run = std::make_unique<a11y::HomeRunSpeech>(*s_speech);
     s_settings = std::make_unique<a11y::AccessibilitySettings>(
         *s_speech, settings_file_path(config), config.log);
     /* In the order of the Accessibility category's top level
@@ -374,6 +379,7 @@ extern "C" void pc_a11y_shutdown(void) {
     s_settings.reset();
     s_match_announcer.reset();
     s_appearances.reset();
+    s_home_run.reset();
     s_results.reset();
     s_memcard.reset();
     s_unlock.reset();
@@ -475,6 +481,10 @@ extern "C" void pc_a11y_scene_entered(int mode_kind, int scene_kind) {
         /* Each match is a scene of its own, sudden death and each of a
          * single-player mode's stages included. */
         s_match_announcer->scene_entered();
+    }
+    if (s_home_run != nullptr) {
+        /* Each attempt, a retry's included. */
+        s_home_run->scene_entered();
     }
     if (s_results != nullptr && scene_kind == static_cast<int>(a11y::SceneKind::GS_RESULTS)) {
         /* Silent on entry: the reader speaks once the announcer has named
@@ -683,6 +693,13 @@ extern "C" void pc_a11y_match_tick(uint64_t held_mask) {
         A11yMatchHud hud;
         a11y_game_match_hud(local_port, pc_net_active(), &hud);
         s_match_announcer->tick(hud, s_match_settings->values(), a11y::Clock::now());
+    }
+    if (s_home_run != nullptr && s_match_settings != nullptr) {
+        /* In every scene too: outside the contest's match the snapshot says
+         * so. */
+        A11yHomeRun contest;
+        a11y_game_home_run(&contest);
+        s_home_run->tick(contest, s_match_settings->values(), a11y::Clock::now());
     }
     if (s_cue_system != nullptr) {
         s_cue_system->tick(local_port, pc_net_active(), held_mask);

@@ -6,9 +6,11 @@ What changed in each release of Non-Visual Melee, newest first.
 
 ### New
 
-- **Home-Run Contest high scores.** On its character select each character
-  is named with its high score, and the screen's opening also says the total
-  high score.
+- **Home-Run Contest.** On its character select each character is named
+  with its high score, and the screen's opening also says the total high
+  score. In the contest your screen reader says Sandbag's distance as it
+  flies, then the result: the distance, with "New record" when it beats the
+  high score, or "No Distance".
 
 ### Fixed
 

@@ -66,7 +66,7 @@ MENUS = ["rules_switches", "tree_walk", "css_rules", "css_setup", "rules_screens
          "launcher_up_to_date", "port_menu", "port_menu_a11y",
          "port_menu_voices", "direct_hub", "memcard_no", "memcard_no_card", "memcard_corrupted",
          "unlock_notices", "challenger", "language", "erase_data", "rumble",
-         "rumble_names", "css_home_run"]
+         "rumble_names", "css_home_run", "home_run_result", "home_run_no_distance"]
 # drive.py options a script needs: the launcher's scripts open the launcher,
 # with accessibility on but muted, since its line reading needs the switch on,
 # as the port menu's does.
@@ -84,7 +84,8 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         # the script follows and --card alone would take it as a save), or none.
         "memcard_create": ["--card="], "memcard_no": ["--card="], "memcard_no_card": ["--scene", ""],
         # High scores are saved: a fresh card's, all 0.
-        "css_home_run": ["--card="]}
+        "css_home_run": ["--card="], "home_run_result": ["--card="],
+        "home_run_no_distance": ["--card="]}
 # A run that takes the save another script's run makes, corrupted as it is
 # copied in (drive.py --corrupt): that script runs first, in the same cache
 # slot, with a transcript of its own (<run>.<script>.log, so a set that also
