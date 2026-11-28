@@ -171,6 +171,21 @@ inline A11yCssState classic_screen() {
     return state;
 }
 
+/* The Home-Run Contest: no arrows, and the record panel with every high
+ * score 0, in feet, as on a new save. */
+inline A11yCssState home_run_screen() {
+    A11yCssState state = classic_screen();
+    state.match_type = A11Y_STADIUM_HOMERUN;
+    state.arrows.difficulty.shown = false;
+    state.arrows.stocks.shown = false;
+    state.records.kind = A11Y_CSS_HOME_RUN_PANEL;
+    for (A11yCssRecord& record : state.records.portraits) {
+        record = A11yCssRecord{A11Y_CSS_DISTANCE_RECORD, 0, A11Y_FEET};
+    }
+    state.records.total = A11yCssRecord{A11Y_CSS_DISTANCE_RECORD, 0, A11Y_FEET};
+    return state;
+}
+
 /* Training: no arrows, and the CPU's slot second, its coin resting on Dr.
  * Mario, the character the game chose at random. */
 inline A11yCssState training_screen() {

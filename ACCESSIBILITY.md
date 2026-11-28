@@ -128,7 +128,9 @@ These parts of the game are not accessible yet:
   - **Adventure.**
   - **Event Match.** Its menu of events is not read.
   - **Stadium:** Home-Run Contest and Target Test. Multi-Man Melee is
-    accessible.
+    accessible. The Home-Run Contest's character select says the high
+    scores, and its matches have the cues and Sandbag's damage, but the
+    distance and the result are not said yet.
 - **VS. Mode:** Tournament.
 - **Online:** Ranked and Unranked matchmaking, and the Profile screen.
 - **Trophies:** everything under the Trophies menu.
@@ -258,6 +260,11 @@ character's costume, its colours.
 To choose again, step to your coin, which is named with its character, and
 press A to pick it up, or press B to call it back into your hand. B while
 carrying a coin puts it back where it was.
+
+In the Home-Run Contest each character is named with its high score, the
+best distance anyone has sent Sandbag with it ("Fox. High score 10.4 Ft."),
+and the screen's opening adds the total high score of all the characters
+together.
 
 ### Starting a match against a CPU
 

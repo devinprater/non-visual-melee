@@ -2,6 +2,20 @@
 
 What changed in each release of Non-Visual Melee, newest first.
 
+## Unreleased
+
+### New
+
+- **Home-Run Contest high scores.** On its character select each character
+  is named with its high score, and the screen's opening also says the total
+  high score.
+
+### Fixed
+
+- **Character select after a match.** "Ready to fight" no longer cuts off the
+  screen's opening when you come back to it with your character still
+  chosen.
+
 ## 0.1.0 (2026-11-24)
 
 Plays online with Melee-PC v0.4.2.

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "css_speech.hpp"
 #include "css_names.hpp"
+#include "distance_words.hpp"
 #include "sentences.hpp"
 #include "speech.hpp"
 #include <cctype>
@@ -164,6 +165,56 @@ Target under_hand(const A11yCssState& state) {
     return hovered(state);
 }
 
+/* The record panel's rows' labels, by the panel the mode shows. */
+struct RecordLabels {
+    std::string_view character;
+    std::string_view total;
+};
+
+std::optional<RecordLabels> record_labels(A11yCssRecordPanelKind panel) {
+    switch (panel) {
+    case A11Y_CSS_HOME_RUN_PANEL:
+        return RecordLabels{kHighScore, kTotalHighScore};
+    case A11Y_CSS_NO_RECORD_PANEL:
+        break;
+    }
+    return std::nullopt;
+}
+
+/* A record as its row shows it ("10.4 Ft."), or empty for none. */
+std::string record_value(const A11yCssRecord& record) {
+    switch (record.kind) {
+    case A11Y_CSS_DISTANCE_RECORD:
+        return distance_words(
+            tenths_from_centimetres(record.centimetres, record.unit), record.unit);
+    case A11Y_CSS_NO_RECORD:
+        break;
+    }
+    return "";
+}
+
+/* A row with its label: "High score 10.4 Ft."; empty without a value. */
+std::string record_row(std::string_view label, const A11yCssRecord& record) {
+    std::string value = record_value(record);
+    return value.empty() ? "" : std::string(label) + " " + value;
+}
+
+/* The panel's character row with the coin on a portrait, or empty where the
+ * mode shows no panel. */
+std::string character_record(const A11yCssState& state, int portrait) {
+    std::optional<RecordLabels> labels = record_labels(state.records.kind);
+    if (!labels || portrait < 0 || portrait >= A11Y_CSS_PORTRAITS) {
+        return "";
+    }
+    return record_row(labels->character, state.records.portraits[portrait]);
+}
+
+/* The panel's total row, or empty. */
+std::string total_record(const A11yCssState& state) {
+    std::optional<RecordLabels> labels = record_labels(state.records.kind);
+    return labels ? record_row(labels->total, state.records.total) : "";
+}
+
 }  // namespace
 
 void CssSpeech::frame(const A11yCssState& state, const GlideStatus& glide) {
@@ -176,6 +227,7 @@ void CssSpeech::frame(const A11yCssState& state, const GlideStatus& glide) {
     if (arrived) {
         m_pickup_pending = false;
         m_speech.announce(opening(state), Mode::interrupt);
+        m_opening_last = true;
         return;
     }
     /* Name entry opens inside this scene. So do the rules screens, which
@@ -184,6 +236,7 @@ void CssSpeech::frame(const A11yCssState& state, const GlideStatus& glide) {
         std::string out(kNameEntryScreen);
         add_sentence(out, kNoSpeechYet);
         m_speech.announce(out, Mode::interrupt);
+        m_opening_last = false;
     }
     if (state.exit != A11Y_CSS_STAYING) {
         return;
@@ -217,10 +270,10 @@ void CssSpeech::frame(const A11yCssState& state, const GlideStatus& glide) {
         }
         Target under = under_hand(state);
         if (under != glide.destination && under.kind != TargetKind::none) {
-            add_sentence(mine, target_words(state, under));
+            add_sentence(mine, spoken_words(state, under));
         }
     } else if (!quiet && is != was && is.kind != TargetKind::none) {
-        add_sentence(mine, target_words(state, is));
+        add_sentence(mine, spoken_words(state, is));
     }
     if (state.slots[state.local_slot].name_tags_open &&
         !last.slots[state.local_slot].name_tags_open)
@@ -233,23 +286,30 @@ void CssSpeech::frame(const A11yCssState& state, const GlideStatus& glide) {
         add_sentence(mine.empty() && !others.empty() ? others : mine, kReadyToFight);
     }
     if (!mine.empty()) {
-        /* Behind the step's announcement while the glide runs. */
-        m_speech.announce(mine, gliding ? Mode::queue : Mode::interrupt);
+        /* Behind the step's announcement while the glide runs. Back from a
+         * match the coins are on their characters, and the banner shows a
+         * frame after the opening, which it would cut off. */
+        bool behind = gliding || (m_opening_last && mine == kReadyToFight);
+        m_speech.announce(mine, behind ? Mode::queue : Mode::interrupt);
     }
     if (!others.empty()) {
         m_speech.announce(others, Mode::queue);
+    }
+    if (!mine.empty() || !others.empty()) {
+        m_opening_last = false;
     }
 }
 
 void CssSpeech::step(const A11yCssState& state, Target from, Target to) {
     m_drop_said = false;
     m_pickup_said = false;
+    m_opening_last = false;
     if (to.kind == TargetKind::none) {
         m_speech.announce(kNothingThatWay, Mode::interrupt);
         return;
     }
     std::string out;
-    std::string words = target_words(state, to);
+    std::string words = spoken_words(state, to);
     int carrying = state.hand.coin;
     if (carrying >= 0 && area(to) == Area::player_slots) {
         /* The coin goes back as the hand leaves the portraits, before it
@@ -292,10 +352,18 @@ std::string CssSpeech::opening(const A11yCssState& state) {
             out += ". " + slot_name(state, i) + ", " + chosen_words(state.slots[i]);
         }
     }
-    out += ".";
-    if (single_player(state) && state.local_port != 0) {
-        out += " " + std::string(kSteeringNeedsPort1);
+    end_sentence(out);
+    /* The record panel as it shows: the character row only with the coin on
+     * a character. */
+    const A11yCssSlot& own = state.slots[state.local_slot];
+    if (chosen(own) != A11Y_NO_CHARACTER) {
+        add_sentence(out, character_record(state, own.portrait));
     }
+    add_sentence(out, total_record(state));
+    if (single_player(state) && state.local_port != 0) {
+        add_sentence(out, kSteeringNeedsPort1);
+    }
+    end_sentence(out);
     return out;
 }
 
@@ -348,7 +416,7 @@ std::string CssSpeech::coin_announcement(
         /* Leaving every portrait says nothing. Entering one also resets the
          * costume, which goes unsaid. */
         return after.over_portrait >= 0 && !quiet ?
-                   target_words(now, Target{TargetKind::portrait, after.over_portrait}) :
+                   spoken_words(now, Target{TargetKind::portrait, after.over_portrait}) :
                    "";
     }
     if (after.over_portrait >= 0 && after.over_portrait == before.over_portrait &&
@@ -364,7 +432,7 @@ std::string CssSpeech::holding(const A11yCssState& now, int coin, bool quiet) {
     std::string out = std::string(kHolding) + " " + coin_words(now, coin);
     int over = now.slots[coin].over_portrait;
     if (over >= 0 && !quiet) {
-        add_sentence(out, target_words(now, Target{TargetKind::portrait, over}));
+        add_sentence(out, spoken_words(now, Target{TargetKind::portrait, over}));
     }
     return out;
 }
@@ -520,6 +588,14 @@ std::string CssSpeech::target_words(const A11yCssState& state, Target target) {
     }
     }
     return "";
+}
+
+std::string CssSpeech::spoken_words(const A11yCssState& state, Target target) {
+    std::string out = target_words(state, target);
+    if (target.kind == TargetKind::portrait) {
+        add_sentence(out, character_record(state, target.index));
+    }
+    return out;
 }
 
 std::string CssSpeech::slot_words(const A11yCssState& state, int slot) {

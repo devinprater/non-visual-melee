@@ -5,6 +5,7 @@
  * the pc_log_line that main.c normally provides. */
 #include "css_names.hpp"
 #include "css_speech.hpp"
+#include "distance_words.hpp"
 #include "speech.hpp"
 #include "test_css_screen.hpp"
 #include <algorithm>
@@ -819,12 +820,26 @@ void ready_to_fight_appears_and_disappears() {
     A11yCssState state = vs_screen();
     choose(state, kFoxPortrait);
     Fixture f(state);
+    f.css.step(state, a11y::Target{}, a11y::Target{a11y::TargetKind::portrait, kMarthPortrait});
     state.ready = true;
     f.frame(state);
     f.frame(state);
     state.ready = false;
     f.frame(state);
-    assert((f.spoken() == Texts{"Ready to fight. Press Start."}));
+    assert((f.spoken() == Texts{"Marth", "Ready to fight. Press Start."}));
+}
+
+void ready_to_fight_after_the_opening_waits_behind_it() {
+    /* Back from a match the coins are on their characters, and the banner
+     * shows a frame after the opening, which it must not cut off. */
+    A11yCssState state = vs_screen();
+    choose(state, kFoxPortrait);
+    Fixture f;
+    f.frame(state);
+    state.ready = true;
+    f.frame(state);
+    assert((f.said() == std::vector<Output>{{"Character select. Player 1, Fox.", true},
+                            {"Ready to fight. Press Start.", false}}));
 }
 
 void ready_to_fight_follows_the_local_hands_doing() {
@@ -1345,6 +1360,130 @@ void a_slider_glide_ending_on_another_value_says_it() {
     assert((f.spoken() == Texts{"Level 4"}));
 }
 
+/* The Home-Run Contest with high scores saved: Fox 320 cm, Marth 3048 cm,
+ * the total theirs together, which the panel truncates from the sum: 110.5
+ * ft, where the two rows say 10.4 and 100.0. */
+A11yCssState home_run_with_scores() {
+    A11yCssState state = home_run_screen();
+    state.records.portraits[kFoxPortrait].centimetres = 320;
+    state.records.portraits[kMarthPortrait].centimetres = 3048;
+    state.records.total.centimetres = 3368;
+    return state;
+}
+
+void distances_are_truncated_to_tenths() {
+    /* 320 cm is 10.499 ft, 30 cm 0.984 ft and 99 cm 0.99 m: truncated, as
+     * the panel does. */
+    assert(a11y::tenths_from_centimetres(320, A11Y_FEET) == 104);
+    assert(a11y::tenths_from_centimetres(30, A11Y_FEET) == 9);
+    assert(a11y::tenths_from_centimetres(3048, A11Y_FEET) == 1000);
+    assert(a11y::tenths_from_centimetres(320, A11Y_METRES) == 32);
+    assert(a11y::tenths_from_centimetres(99, A11Y_METRES) == 9);
+    assert(a11y::tenths_from_centimetres(0, A11Y_FEET) == 0);
+    assert(a11y::distance_words(104, A11Y_FEET) == "10.4 Ft.");
+    assert(a11y::distance_words(1000, A11Y_FEET) == "100.0 Ft.");
+    assert(a11y::distance_words(9, A11Y_METRES) == "0.9 m");
+    assert(a11y::distance_words(0, A11Y_FEET) == "0.0 Ft.");
+    assert(a11y::tenths_number(12345) == "1234.5");
+}
+
+void home_run_opening_without_a_character_says_the_total() {
+    Fixture f;
+    f.frame(home_run_screen());
+    assert((f.spoken() ==
+            Texts{"Home-Run Contest character select. Player 1, no character. Total high score "
+                  "0.0 Ft."}));
+}
+
+void home_run_opening_says_the_characters_high_score_and_the_total() {
+    Fixture f;
+    A11yCssState state = home_run_with_scores();
+    choose(state, kFoxPortrait);
+    f.frame(state);
+    assert((f.spoken() == Texts{"Home-Run Contest character select. Player 1, Fox. High score "
+                                "10.4 Ft. Total high score 110.5 Ft."}));
+}
+
+void home_run_opening_in_metres() {
+    Fixture f;
+    A11yCssState state = home_run_with_scores();
+    for (A11yCssRecord& record : state.records.portraits) {
+        record.unit = A11Y_METRES;
+    }
+    state.records.total.unit = A11Y_METRES;
+    choose(state, kFoxPortrait);
+    f.frame(state);
+    assert((f.spoken() == Texts{"Home-Run Contest character select. Player 1, Fox. High score "
+                                "3.2 m. Total high score 33.6 m."}));
+}
+
+void home_run_opening_with_another_controller_ends_with_steering() {
+    Fixture f;
+    A11yCssState state = home_run_screen();
+    state.local_player = 2;
+    state.local_port = 2;
+    f.frame(state);
+    assert((f.spoken() ==
+            Texts{"Home-Run Contest character select. Player 3, no character. Total high score "
+                  "0.0 Ft. Steering needs controller 1."}));
+}
+
+void home_run_portraits_say_their_high_score() {
+    /* The coin jumping in, each portrait it enters, and a step to one. */
+    A11yCssState state = home_run_with_scores();
+    Fixture f(state);
+    state.hand.y = 1.0f;
+    pick_up(state, 0);
+    f.frame(state);
+    carry_over(state, 0, kFoxPortrait);
+    f.frame(state);
+    carry_over(state, 0, kMarthPortrait);
+    f.frame(state);
+    carry_over(state, 0, kYoshiPortrait);
+    f.frame(state);
+    f.css.step(state, a11y::Target{}, portrait(kFoxPortrait));
+    assert((f.spoken() == Texts{"Holding your coin. Fox. High score 10.4 Ft.",
+                              "Marth. High score 100.0 Ft.", "Yoshi. High score 0.0 Ft.",
+                              "Fox. High score 10.4 Ft."}));
+}
+
+void a_step_to_a_resting_coin_says_the_high_score_after_it() {
+    A11yCssState state = home_run_with_scores();
+    choose(state, kFoxPortrait);
+    Fixture f(state);
+    f.css.step(state, a11y::Target{}, coin_on(kFoxPortrait, 0));
+    assert((f.spoken() == Texts{"Fox, your coin. High score 10.4 Ft."}));
+}
+
+void a_glide_ending_on_another_portrait_says_its_high_score() {
+    A11yCssState state = home_run_with_scores();
+    state.hand.y = 1.0f;
+    pick_up(state, 0);
+    carry_over(state, 0, kYoshiPortrait);
+    Fixture f(state);
+    f.glide_to(portrait(kFoxPortrait));
+    carry_over(state, 0, kMarthPortrait);
+    f.frame(state);
+    f.glide_ended(true);
+    f.frame(state);
+    assert((f.spoken() == Texts{"Could not reach Fox. Marth. High score 100.0 Ft."}));
+}
+
+void high_scores_only_where_the_panel_shows_them() {
+    /* Classic's portraits say the name alone. */
+    A11yCssState state = classic_screen();
+    Fixture f(state);
+    f.css.step(state, a11y::Target{}, portrait(kFoxPortrait));
+    assert((f.spoken() == Texts{"Holding your coin. Fox"}));
+}
+
+void the_glide_log_names_a_portrait_alone() {
+    /* What the steerer logs a glide by. */
+    A11yCssState state = home_run_with_scores();
+    Fixture f(state);
+    assert(f.css.target_words(state, portrait(kFoxPortrait)) == "Fox");
+}
+
 }  // namespace
 
 extern "C" void pc_log_line(const char* fmt, ...) {
@@ -1406,6 +1545,7 @@ int main() {
     handicap_slider_says_its_value();
     team_match_teams_button_and_team_button();
     ready_to_fight_appears_and_disappears();
+    ready_to_fight_after_the_opening_waits_behind_it();
     ready_to_fight_follows_the_local_hands_doing();
     another_player_offline_says_nothing();
     another_player_online_is_queued();

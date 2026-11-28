@@ -8,7 +8,11 @@
  * number. A free hand says each button or slider knob it reaches (the
  * rules header with the rules it shows), a slider says being grabbed, its
  * value and being let go, and a player slot or team the hand changes says
- * its new state. Ready to Fight appearing is said.
+ * its new state. Ready to Fight appearing is said, queued behind the opening
+ * when it shows as the screen opens. Where the mode shows a record panel (the
+ * Home-Run Contest's high scores, .scratch/home-run-contest/spec.md), each
+ * portrait said adds its character's row, and the opening the row of the
+ * character chosen and the total.
  * In single-player modes, a free hand on an arrow says its row's value and
  * way, and A says the new value, or the same at the end of the range.
  * A choice is silent: the game's announcer names the character. Online,
@@ -42,6 +46,7 @@ public:
         m_pickup_pending = false;
         m_drop_said = false;
         m_pickup_said = false;
+        m_opening_last = false;
     }
 
     /* The screen's state this frame, and the glide's. Speaks what changed
@@ -69,6 +74,11 @@ public:
     std::string target_words(const A11yCssState& state, Target target);
 
 private:
+    /* A target as the speech says it: its words, and for a portrait the
+     * record panel's row for its character, where the mode shows one
+     * ("Fox. High score 10.4 Ft."). The glides' log lines name the target
+     * by its words alone. */
+    std::string spoken_words(const A11yCssState& state, Target target);
     std::string opening(const A11yCssState& state);
     /* What the local hand's coin did from last to now, or empty; quiet
      * leaves out the portraits a carried coin enters. */
@@ -107,6 +117,8 @@ private:
     bool m_drop_said = false;
     /* A step said the player's own coin jumping into the hand. */
     bool m_pickup_said = false;
+    /* The opening is the last thing said. */
+    bool m_opening_last = false;
     A11yCssState m_last{};
     LogOnce m_log_once;
 };

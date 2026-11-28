@@ -354,6 +354,46 @@ enum {
     A11Y_CSS_MOST_STOCKS = 5,
 };
 
+/* A distance's unit as a screen shows it, after the number "Ft." or "m". No
+ * setting chooses it: each screen asks the saved language its own question
+ * (character select: metres only for Japanese; the Home-Run Contest's meter:
+ * feet only for US). */
+typedef enum A11yDistanceUnit {
+    A11Y_FEET,
+    A11Y_METRES,
+} A11yDistanceUnit;
+
+/* What a row of the record panel shows. */
+typedef enum A11yCssRecordKind {
+    A11Y_CSS_NO_RECORD,
+    /* A distance, saved in centimetres. */
+    A11Y_CSS_DISTANCE_RECORD,
+} A11yCssRecordKind;
+
+typedef struct A11yCssRecord {
+    A11yCssRecordKind kind;
+    uint32_t centimetres;
+    A11yDistanceUnit unit;
+} A11yCssRecord;
+
+/* Which record panel the mode shows, which names its rows. */
+typedef enum A11yCssRecordPanelKind {
+    A11Y_CSS_NO_RECORD_PANEL,
+    /* HIGH SCORE and TOTAL HIGH SCORE. */
+    A11Y_CSS_HOME_RUN_PANEL,
+} A11yCssRecordPanelKind;
+
+/* The record panel at the bottom right of some single-player modes' screens
+ * (mnCharSel_8025C020): a row for the character under the coin, blank on no
+ * character, and a row for all the characters together. */
+typedef struct A11yCssRecordPanel {
+    A11yCssRecordPanelKind kind;
+    /* The character row for each portrait's character, as the panel would
+     * show it with the coin there. */
+    A11yCssRecord portraits[A11Y_CSS_PORTRAITS];
+    A11yCssRecord total;
+} A11yCssRecordPanel;
+
 /* Where the screen is going: mncharsel.c's pending exit, by its numbers. */
 typedef enum A11yCssExit {
     A11Y_CSS_STAYING = 0,
@@ -410,6 +450,7 @@ typedef struct A11yCssState {
     /* Ready to Fight is shown. */
     bool ready;
     A11yCssArrows arrows;
+    A11yCssRecordPanel records;
     A11yCssSlot slots[A11Y_CSS_SLOTS];
     A11yCssPortrait portraits[A11Y_CSS_PORTRAITS];
 } A11yCssState;

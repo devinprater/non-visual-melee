@@ -1,0 +1,71 @@
+# The Home-Run Contest's character select with its high scores, on a card of
+# the run's own (drive.py --card), as on a fresh install: the memory card
+# prompt creates the save, and every high score starts at 0. The opening
+# says the total alone, no character being chosen; the coin jumping into the
+# hand says Fox's high score. One attempt with Fox sends Sandbag off the
+# platform, and the return to character select says the opening again with
+# Fox's new high score and the total, the same, with Ready to fight queued
+# behind it. The distance varies from run to run with the hits' timing
+# (10.4 and 22.3 Ft. seen), so the script pins only that it is not 0.0.
+#   python tools/a11y/drive.py tools/a11y/css_home_run.drive --card
+
+wait 'Create Game Data\? Yes\.'
+press A
+wait 'Game Data has been created\.'
+press A
+wait '"Opening movie\. Press Start to skip\."$' 60
+press Start until '"Title screen\. Press Start\."' 10
+sleep 1
+press Start until '"Main Menu\. 1-P Mode\.' 10
+sleep 1.5
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. '
+press Down
+wait '"Stadium\. '
+press A
+wait '"Stadium\. Target Test\. '
+sleep 0.3
+press Down
+wait '"Home-Run Contest\. '
+sleep 1
+press A
+wait ': "Home-Run Contest character select\. Player 1, no character\. Total high score 0\.0 Ft\."$'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox\. High score 0\.0 Ft\."$'
+wait 'glide to "Fox" ended after \d+ frames: arrived'
+press A
+wait ': "Ready to fight\. Press Start\."$'
+press Start
+# The attempt, from GO: Fox's jabs and then forward tilts walking right
+# (Right+A) carry Sandbag off the platform's end; the timing is what scores
+# the set distance.
+wait 'cue your position start'
+sleep 2.6
+press A
+press A
+press A
+sleep 0.3
+press Right+A 100
+sleep 0.55
+press Right+A 100
+sleep 0.55
+press Right+A 100
+sleep 0.55
+press Right+A 100
+sleep 0.55
+press Right+A 100
+sleep 0.55
+press Right+A 100
+sleep 0.55
+press Right+A 100
+sleep 0.55
+press Right+A 100
+sleep 0.55
+press Right+A 100
+sleep 0.55
+wait 'speak interrupt \(off\): "Home-Run Contest character select\. Player 1, Fox\. High score (?P<score>(?!0\.0 )\d+\.\d) Ft\. Total high score (?P=score) Ft\."$' 40
+wait 'speak queue \(off\): "Ready to fight\. Press Start\."$'

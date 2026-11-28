@@ -16,6 +16,7 @@
 #include <melee/ft/kinds/ftCommon/ftpickupitem.h>
 #include <melee/ft/types.h>
 #include <melee/gm/forward.h>
+#include <melee/gm/gm_1601.h>
 #include <melee/gm/gm_16F1.h>
 #include <melee/gm/gm_17AD.h>
 #include <melee/gm/gm_17BA.h>
@@ -504,6 +505,26 @@ static A11yCssArrows css_arrows(const CSSData* css, bool vs, const struct CSSDoo
     return arrows;
 }
 
+/* The record panel's rows as mnCharSel_8025C020 fills them, by the mode,
+ * for every portrait's character (the icon's ft_hudindex, as the panel looks
+ * it up); the screen asks whether the saved language is Japanese for its
+ * unit. */
+static A11yCssRecordPanel css_records(const CSSData* css, const CSSIcon* icons) {
+    A11yCssRecordPanel panel;
+    memset(&panel, 0, sizeof(panel));
+    if (css->match_type != STADIUM_HOMERUN) {
+        return panel;
+    }
+    A11yDistanceUnit unit = lbLang_IsSavedLanguageJP() ? A11Y_METRES : A11Y_FEET;
+    panel.kind = A11Y_CSS_HOME_RUN_PANEL;
+    for (int i = 0; i < A11Y_CSS_PORTRAITS; i++) {
+        panel.portraits[i] =
+            (A11yCssRecord){A11Y_CSS_DISTANCE_RECORD, gm_801631CC(icons[i].ft_hudindex), unit};
+    }
+    panel.total = (A11yCssRecord){A11Y_CSS_DISTANCE_RECORD, gm_801631F0(), unit};
+    return panel;
+}
+
 void a11y_game_css_state(const A11yCssScreen* screen,
     const A11yCssHandReport reports[A11Y_CSS_SLOTS], const A11yCssCoinReport coins[A11Y_CSS_SLOTS],
     int local_port, A11yCssState* out) {
@@ -567,6 +588,7 @@ void a11y_game_css_state(const A11yCssScreen* screen,
     out->handicap_sliders = vs && handicap_rule == A11Y_HANDICAP_ON;
     out->teams = vs && css->vs.start.rules.is_teams != 0;
     out->arrows = css_arrows(css, vs, screen->misc, screen->data2);
+    out->records = css_records(css, screen->icons);
 
     const A11yCssHandReport* report = &reports[local_hand];
     int held = css_hand_holds(report) ? report->held : -1;
