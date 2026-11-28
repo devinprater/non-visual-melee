@@ -1,8 +1,9 @@
 # Classic's character select by D-pad and buttons alone: steps up over the
 # stock and level arrows to a portrait, A chooses, the level one higher and
 # one lower, A at the lowest level says the value again, the stocks one
-# higher, and Start leaves for the stage intro. Every step names its
-# destination at the press, and A on an arrow says the new value.
+# higher, and Start leaves for the stage intro; in the match, Start pauses.
+# Every step names its destination at the press, and A on an arrow says the
+# new value.
 # Run with the default --scene title:
 #   python tools/a11y/drive.py tools/a11y/css_classic.drive
 # drive.py turns steering on (MELEE_A11Y_STEER=1). With --no-card the save
@@ -74,4 +75,7 @@ sleep 0.5
 press Start
 wait '"Stage intro"'
 wait 'boot scene: state \d+ scene 2$'
-sleep 2
+
+# Once the match's HUD is up, Start pauses: Classic's pause screen shows the
+# reset hint alone, no Retry.
+press Start until '"Paused\. L\+R\+A\+Start, reset\."$' 6 1.5

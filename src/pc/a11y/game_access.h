@@ -1228,6 +1228,12 @@ typedef struct A11yHomeRun {
  * scene. Reads only. */
 void a11y_game_home_run(A11yHomeRun* out);
 
+/* The game mode is a single-player mode, by the game's own check
+ * (gm_IsCurrently1PMode_inline): Classic, Adventure, All-Star, Target Test,
+ * Training, the Home-Run Contest, the six Multi-Man modes and Event Match,
+ * where only player slot 0's controller can pause. Reads only. */
+bool a11y_game_single_player_mode(void);
+
 #ifdef __cplusplus
 }
 #endif

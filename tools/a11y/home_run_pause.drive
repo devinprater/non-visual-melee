@@ -1,0 +1,67 @@
+# The pause screen in a single-player mode, the Home-Run Contest, on a card
+# of the run's own (drive.py --card). Start pauses: "Paused." with both
+# hints the contest's rules draw, Retry and reset. Z retries: nothing is
+# said, and the new attempt's cues start. A second pause says it again, and
+# Start unpauses with nothing said, the cues starting again. A third pause
+# is left with L+R+A+Start, back to character select's opening. Each key
+# counts only 10 frames after the pause.
+#   python tools/a11y/drive.py tools/a11y/home_run_pause.drive --card
+
+wait 'Create Game Data\? Yes\.'
+press A
+wait 'Game Data has been created\.'
+press A
+wait '"Opening movie\. Press Start to skip\."$' 60
+press Start until '"Title screen\. Press Start\."' 10
+sleep 1
+press Start until '"Main Menu\. 1-P Mode\.' 10
+sleep 1.5
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. '
+press Down
+wait '"Stadium\. '
+press A
+wait '"Stadium\. Target Test\. '
+sleep 0.3
+press Down
+wait '"Home-Run Contest\. '
+sleep 1
+press A
+wait ': "Home-Run Contest character select\. Player 1, no character\. Total high score 0\.0 Ft\."$'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox\. High score 0\.0 Ft\."$'
+wait 'glide to "Fox" ended after \d+ frames: arrived'
+press A
+wait ': "Ready to fight\. Press Start\."$'
+press Start
+wait 'cue your position start'
+sleep 1
+
+# The first pause, then Retry: nothing said up to the new attempt's cues.
+press Start
+wait 'speak interrupt \(off\): "Paused\. Z, retry\. L\+R\+A\+Start, reset\."$' 5
+sleep 0.5
+press Z
+wait 'cue your position start' 15
+absent '\[a11y\] speak '
+sleep 1
+
+# The second pause, then Start: nothing said up to the cues starting again.
+press Start
+wait 'speak interrupt \(off\): "Paused\. Z, retry\. L\+R\+A\+Start, reset\."$' 5
+sleep 0.5
+press Start
+wait 'cue your position start' 5
+absent '\[a11y\] speak '
+sleep 1
+
+# The third pause, left with L+R+A+Start: character select's opening.
+press Start
+wait 'speak interrupt \(off\): "Paused\. Z, retry\. L\+R\+A\+Start, reset\."$' 5
+sleep 0.5
+press L+R+A+Start 1000
+wait ': "Home-Run Contest character select\. Player 1, Fox\. High score 0\.0 Ft\. Total high score 0\.0 Ft\."$' 20

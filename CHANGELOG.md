@@ -11,6 +11,9 @@ What changed in each release of Non-Visual Melee, newest first.
   score. In the contest your screen reader says Sandbag's distance as it
   flies, then the result: the distance, with "New record" when it beats the
   high score, or "No Distance".
+- **The pause screen in 1P Mode.** Pausing a 1P mode's match, Training
+  aside, says "Paused" and the buttons the screen offers: Z to retry, where
+  the mode has it, and L+R+A+Start to leave the match.
 
 ### Fixed
 

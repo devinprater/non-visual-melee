@@ -122,6 +122,7 @@ target_sources(melee PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}/item_takes.cpp
         ${CMAKE_CURRENT_LIST_DIR}/match_announcement_settings.cpp
         ${CMAKE_CURRENT_LIST_DIR}/home_run_speech.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/pause_speech.cpp
         ${CMAKE_CURRENT_LIST_DIR}/results_speech.cpp
         ${CMAKE_CURRENT_LIST_DIR}/results_names.cpp
         ${CMAKE_CURRENT_LIST_DIR}/memcard_speech.cpp
@@ -527,6 +528,18 @@ if (TARGET unit_tests)
     add_test(NAME home_run_speech COMMAND home_run_speech_test)
     set_tests_properties(home_run_speech PROPERTIES LABELS melee)
     add_dependencies(unit_tests home_run_speech_test)
+
+    # The pause screen's words against the hint bits; a fake bridge and its
+    # own pc_log_line.
+    add_executable(pause_speech_test EXCLUDE_FROM_ALL
+            ${CMAKE_CURRENT_LIST_DIR}/test_pause_speech.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/pause_speech.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/speech.cpp)
+    target_include_directories(pause_speech_test PRIVATE ${PROJECT_SOURCE_DIR}/src ${CMAKE_CURRENT_LIST_DIR})
+    target_compile_options(pause_speech_test PRIVATE -UNDEBUG)
+    add_test(NAME pause_speech COMMAND pause_speech_test)
+    set_tests_properties(pause_speech PROPERTIES LABELS melee)
+    add_dependencies(unit_tests pause_speech_test)
 
     # The match announcements against hand-written HUD snapshots and a fake
     # clock, over fake voices, pickups included, and their rows in a value

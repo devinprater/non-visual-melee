@@ -1653,3 +1653,7 @@ void a11y_game_home_run(A11yHomeRun* out) {
     out->no_distance = (state & 2) != 0;
     out->new_record = (state & 4) != 0;
 }
+
+bool a11y_game_single_player_mode(void) {
+    return gm_IsCurrently1PMode_inline();
+}

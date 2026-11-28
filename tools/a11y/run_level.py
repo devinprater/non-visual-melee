@@ -66,7 +66,8 @@ MENUS = ["rules_switches", "tree_walk", "css_rules", "css_setup", "rules_screens
          "launcher_up_to_date", "port_menu", "port_menu_a11y",
          "port_menu_voices", "direct_hub", "memcard_no", "memcard_no_card", "memcard_corrupted",
          "unlock_notices", "challenger", "language", "erase_data", "rumble",
-         "rumble_names", "css_home_run", "home_run_result", "home_run_no_distance"]
+         "rumble_names", "css_home_run", "home_run_result", "home_run_no_distance",
+         "home_run_pause"]
 # drive.py options a script needs: the launcher's scripts open the launcher,
 # with accessibility on but muted, since its line reading needs the switch on,
 # as the port menu's does.
@@ -85,7 +86,7 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         "memcard_create": ["--card="], "memcard_no": ["--card="], "memcard_no_card": ["--scene", ""],
         # High scores are saved: a fresh card's, all 0.
         "css_home_run": ["--card="], "home_run_result": ["--card="],
-        "home_run_no_distance": ["--card="]}
+        "home_run_no_distance": ["--card="], "home_run_pause": ["--card="]}
 # A run that takes the save another script's run makes, corrupted as it is
 # copied in (drive.py --corrupt): that script runs first, in the same cache
 # slot, with a transcript of its own (<run>.<script>.log, so a set that also
@@ -145,8 +146,10 @@ ABSENT = {"sss_skipped": re.compile(r'"Stage select\.'),
           "match_stock_steal": re.compile(r'\[a11y\] voice \w+( \(off\))?: "([^"]*, )?0 stocks"'),
           # An item kind the fork has no name for, said or taken.
           "match_items_vs": re.compile(r"\[a11y\] (item appearance|match announcement): no name for item kind"),
-          # A cancelled match has no places and no Bonuses page.
-          "results_no_contest": re.compile(r'\[a11y\] speak .*("Bonuses\.|\b[1-4](st|nd|rd|th)\b)|' + READY),
+          # A cancelled match has no places and no Bonuses page; the VS pause
+          # that cancels it is silent (.scratch/home-run-contest, issue 06).
+          "results_no_contest": re.compile(r'\[a11y\] speak .*("Bonuses\.|"Paused\b|\b[1-4](st|nd|rd|th)\b)|'
+                                           + READY),
           # Four CPUs: nobody is "you", in speech or in your voice.
           "results_cpu4": re.compile(r'\[a11y\] speak .*, you\b|\[a11y\] voice yours\b|' + READY),
           # A one-minute match: its starting minute is never said.
@@ -191,6 +194,9 @@ LAUNCHER_VOICE_SAMPLES = [(YOUR_SAMPLE, 5), (THEIR_SAMPLE, 1)]
 COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge": GAP_ONCE + LEDGE,
          "match_ledge_battlefield": LEDGE_BATTLEFIELD, "training_menu": TRAINING_NUMBERS,
          "port_menu_voices": VOICE_SAMPLES, "launcher_voices": LAUNCHER_VOICE_SAMPLES,
+         # Three pauses, each said once: Retry and the unpause between say
+         # nothing.
+         "home_run_pause": [(re.compile(r'\[a11y\] speak \w+ \(off\): "Paused\.'), 3)],
          # One "No" for each Create Game Data? visit: Right at the end says nothing.
          "memcard_no": [(re.compile(r'\[a11y\] speak \w+ \(off\): "No"$'), 2)],
          # The key on the visit's first notice only.

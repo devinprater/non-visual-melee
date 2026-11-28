@@ -17,6 +17,7 @@
 #include "memcard_speech.hpp"
 #include "menu_speech.hpp"
 #include "menu_text.hpp"
+#include "pause_speech.hpp"
 #include "pc/net.h"
 #include "pc/paths.h"
 #include "pc/pc.h"
@@ -79,6 +80,8 @@ std::unique_ptr<a11y::MatchAnnouncementSettings> s_match_settings;
 /* The Home-Run Contest's distance and result, beside the match
  * announcements, under their values. */
 std::unique_ptr<a11y::HomeRunSpeech> s_home_run;
+/* The single-player modes' pause screen. */
+std::unique_ptr<a11y::PauseSpeech> s_pause;
 /* The launcher's master volume with mute applied, kept from before the
  * engine opens. */
 float s_master_volume = 1.0f;
@@ -304,6 +307,7 @@ extern "C" void pc_a11y_init(void) {
     s_match_announcer = std::make_unique<a11y::MatchAnnouncer>(*s_speech);
     s_appearances = std::make_unique<a11y::AppearanceAnnouncement>(*s_speech);
     s_home_run = std::make_unique<a11y::HomeRunSpeech>(*s_speech);
+    s_pause = std::make_unique<a11y::PauseSpeech>(*s_speech);
     s_settings = std::make_unique<a11y::AccessibilitySettings>(
         *s_speech, settings_file_path(config), config.log);
     /* In the order of the Accessibility category's top level
@@ -380,6 +384,7 @@ extern "C" void pc_a11y_shutdown(void) {
     s_match_announcer.reset();
     s_appearances.reset();
     s_home_run.reset();
+    s_pause.reset();
     s_results.reset();
     s_memcard.reset();
     s_unlock.reset();
@@ -709,6 +714,16 @@ extern "C" void pc_a11y_match_tick(uint64_t held_mask) {
             s_appearances->tick(s_cue_system->items_appeared(), s_match_settings->values());
         }
     }
+}
+
+extern "C" void pc_a11y_match_paused(int pauser, int hints) {
+    /* The pauser is issue 06's, for VS: in a single-player mode only
+     * player slot 0's controller pauses. */
+    (void)pauser;
+    if (!game_hook_may_speak()) {
+        return;
+    }
+    s_pause->paused(a11y_game_single_player_mode(), hints);
 }
 
 extern "C" bool pc_a11y_pad(PADStatus* pad) {

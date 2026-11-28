@@ -189,7 +189,7 @@ Every mode's character and stage select is the same screen: the mode is a `CSSMa
 
 ### During a match
 
-- **Pause** (`src/melee/gm/gmvs.c`, overlay in `gmpause.c`): no menu. Start pauses and gives the pausing player a free camera; L+R+A+Start quits the match as a no-contest.
+- **Pause** (`src/melee/gm/gmvs.c`, overlay in `gmpause.c`): no menu. Start pauses and gives the pausing player a free camera; L+R+A+Start quits the match as a no-contest, and Z retries where the mode allows it. See [The pause screen](#the-pause-screen).
 - **Training menu** (`src/melee/gm/gm_1884.c`): Training's pause, opened with Start during a Training match. A column of rows holding a value (Speed, Item, the CPUs, Camera) or an action (A on Item, Reset, Finish), and one hidden row the cursor skips. Labels and values are pictures; only the chosen item's name is game text. See [The Training menu in detail](#the-training-menu-in-detail).
 - **Camera mode** (`src/melee/gm/gmcameramode.c`): the Special Melee match for taking snapshots. Before character select, a notice screen (`GS_CAMERA_VS`, `gmcamera.c`) explains the controls in game text (`SdVsCam`); the match itself is an ordinary `GS_VS` scene.
 
@@ -272,6 +272,28 @@ The rows, by `x00`, with the values `menu_values[row]` keeps, in the order Right
 | 8 | Finish | none; A only | |
 
 The item table holds Item Switch's items but the Party Ball, in another order, and a 31st entry, no item, out of the cursor's reach. Since the table is static, the fork keeps a copy of its kinds (`training_names.cpp`) and names the items by `ItemKind` from one table shared with Item Switch (`item_names.cpp`), so an item is named the same on both screens.
+
+## The pause screen
+
+Every match but Training's pauses the same way: Start freezes the match and draws an overlay of pictures over it, with no cursor and nothing to choose, only keys. The fork says it in `pause_speech.cpp` in single-player modes; VS waits for `.scratch/home-run-contest/issues/06-pause-vs-and-online.md`.
+
+- **Who can pause** (`gm_DefaultVSGetPauser`, `gmvs.c`): in a single-player mode (the game's own `gm_IsCurrently1PMode_inline`: Classic, Adventure, All-Star, Target Test, Training, the Home-Run Contest, the six Multi-Man modes and Event Match), only the controller of player slot 0; in VS any human. A challenger's fight (`GM_CHALLENGER_APPROACH`) is player slot 0's too, though it is not on the single-player list. A mode can hand the choice to its own callback (`check_for_pauser_override`, Camera mode's), and some boss stages turn pausing off (`disable_pausing`). Nothing pauses before the HUD is up (`hud_enabled`).
+- **The pause** (`gm_DoPauseChecksAndRoutine`): dims the music, plays the pause sound, hides the damage panels and the timer, draws the overlay, sets the pause word's bit (`gameplay-state.md`, "Pause, freezes and slow motion") and, where the rules allow, gives the pauser a free camera. The Home-Run Contest's distance meter stays up.
+- **The rule bits** (`StartMeleeRules`, `mn/types.h`, set by each mode's rules), with the overlay they draw (`gm_801A0FEC`, `gmpause.c`, which takes them as hint bits 1, 2 and 4):
+
+  | Bit | Does | Draws |
+  |---|---|---|
+  | `x3_1` | | the stick icon (hint 4), for the free camera |
+  | `x3_2` | Z retries (`OUTCOME_RETRY`) | |
+  | `x3_3` | | "Z RETRY" (hint 2), left of the reset hint |
+  | `x3_4` | L+R+A+Start leaves (`OUTCOME_NO_CONTEST`) | |
+  | `x3_5` | | "L+R+A+ST RESET" (hint 1) |
+  | `x3_6` | | no overlay at all (Training, whose pause is its menu) |
+
+  The overlay is "P1 Pause" (the pauser's number, from 1 to 4) at the top right, the stick icon at the bottom left and the hints at the bottom right. With no hint bit set the game hides the whole overlay, "P1 Pause" too.
+- **Which modes offer Retry**: the Home-Run Contest, Target Test, every Multi-Man mode and Event Match. Classic, Adventure and All-Star show the reset hint alone, as a VS match does.
+- **The keys** (`fn_8016CFE0`): Z retries, L+R+A+Start leaves (all four held, one of them pressed this frame), Start unpauses; all three are the pauser's alone. Each counts only 10 frames after the pause (`pause_timer`), and a new pause only 10 frames after the unpause (`unpause_timer`). A retry goes straight to a new attempt, a new scene, with no screen between.
+- **Where the fork reads it.** The hook `pc_a11y_match_paused` comes in `gm_DoPauseChecksAndRoutine` once the pause word is set, with the pauser's controller port and the hint bits as drawn (0 under `x3_6`). It fires in every mode that pauses there, VS and Training included; fork code asks the game's single-player check (`a11y_game_single_player_mode`, `game_access.c`) and stays silent outside it and with no overlay drawn. Nothing hooks the unpause, Retry or leaving, since nothing is said there: the cues stop on the pause and start again after it by themselves, through the match state's pause word.
 
 ## Results in detail
 

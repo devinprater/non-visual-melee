@@ -61,6 +61,13 @@ With the features below, these modes are accessible:
   such as Item Switch.
 - **Training menu.** The pause menu of Training Mode, where you set the game
   speed, items, the number of CPU opponents, what they do and their damage.
+- **The pause screen in 1P Mode.** When you pause a match of a 1P mode other
+  than Training, your screen reader says "Paused" and the buttons the screen
+  shows: "Z, retry" where the mode lets you start again, as the Home-Run
+  Contest, Target Test, Multi-Man Melee and Event Match do, and
+  "L+R+A+Start, reset", which leaves the match. Start goes back to the match.
+  Unpausing and retrying say nothing; the audio cues starting again tell you
+  the match is on. A pause in VS. Mode is not read yet.
 - **Results.** After a match, the results screen says the winner and each
   player by place with a short summary. The D-pad then lets you explore the
   game's detailed statistics: Up and Down read the rows of a page, and Left and
