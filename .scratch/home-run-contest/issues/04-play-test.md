@@ -46,3 +46,7 @@ The review of 01 to 03 left these for the maintainer; its fixes are in their own
   - The Home-Run Contest's status line, "the snapshots' record panel in `a11y_game_css_state` and `a11y_game_home_run`", reads as if both held the record panel: "the record panel in the snapshot `a11y_game_css_state`, the snapshot `a11y_game_home_run`".
 - **"Record panel" against `CONTEXT.md`.** The code names character select's bottom-right panel the record panel (`A11yCssRecordPanel`, `css_records`), built for 05's Target Test and Multi-Man records too, while `CONTEXT.md`'s High score entry lists "Record" under Avoid. Options: a "Record panel" entry in `CONTEXT.md`, or another name in the code. Recommendation: the entry, since the panel holds more than high scores once 05 lands.
 - **The record rows' shape, for 05.** `A11yCssRecord` (`game_access.h`) carries `unit` on each of its 26 rows, though one answer serves the screen, and a `centimetres` value that 05's counts and times will not fit. Recommendation: reshape it in 05, when its rows are known.
+
+### 2026-11-28, CLAUDE.md wording applied (agent)
+
+The maintainer approved the review's three CLAUDE.md points, now applied: the pause screen's status line names the hook alone; the isolation rule's footprint kinds are sub-bullets, the accessor's without its one instance; the Home-Run Contest's line names each snapshot apart.
