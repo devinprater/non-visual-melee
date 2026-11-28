@@ -7,7 +7,8 @@
  * hints its rules turn on. This says "Paused." and the hints in the game's
  * words with the keys spelt out, on the screen reader, interrupting:
  * "Paused. Z, retry. L+R+A+Start, reset." "P1" and the stick are left out:
- * only controller 1 can pause these modes, and the stick turns the camera.
+ * in these modes only player slot 0's controller can pause, so the pauser is
+ * always the player, and the stick turns the camera.
  *
  * Silent in every other mode (VS and online, issue 06) and where the game
  * draws no pause screen (Training, whose menu has its own reader). Unpausing,
@@ -20,8 +21,7 @@
 namespace a11y {
 
 /* The hint bits as gm_801A0FEC (gmpause.c) takes them, and the hook hands
- * them over. With none the game hides the whole screen, "P1 Pause" too, as
- * it does under rule x3_6, for which the hook hands over none. */
+ * them over. With none the game hides the whole screen, "P1 Pause" too. */
 inline constexpr int kPauseHintReset = 1; /* "L+R+A+ST RESET", rule x3_5 */
 inline constexpr int kPauseHintRetry = 2; /* "Z RETRY", rule x3_3 */
 inline constexpr int kPauseHintStick = 4; /* the stick icon, rule x3_1 */
@@ -32,7 +32,7 @@ public:
     explicit PauseSpeech(Speech& speech) : m_speech(speech) {}
 
     /* The match was paused: single_player is the game's own single-player
-     * check (gm_IsCurrently1PMode_inline), hints the bits drawn, 0 for no
+     * check (gm_IsCurrently1PMode_inline), hints the bits drawn, none for no
      * pause screen. */
     void paused(bool single_player, int hints);
 

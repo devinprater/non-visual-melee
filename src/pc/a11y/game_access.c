@@ -1624,9 +1624,13 @@ void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
 }
 
 /* The contest state's bits, from the fork's one line in gm_180A.c, where it
- * is file-static: 1 final (b32), 2 "No Distance" (b10), 4 the new-record
- * decision (lbl_804D65D4). */
+ * is file-static. */
 int gm_a11y_HomeRunState(void);
+enum {
+    A11Y_HOME_RUN_FINAL = 1,       /* b32 */
+    A11Y_HOME_RUN_NO_DISTANCE = 2, /* b10 */
+    A11Y_HOME_RUN_NEW_RECORD = 4,  /* lbl_804D65D4, the new-record decision */
+};
 
 void a11y_game_home_run(A11yHomeRun* out) {
     memset(out, 0, sizeof(*out));
@@ -1649,9 +1653,9 @@ void a11y_game_home_run(A11yHomeRun* out) {
     out->tenths = shown > 99999 ? 99999 : shown;
     out->unit = feet ? A11Y_FEET : A11Y_METRES;
     int state = gm_a11y_HomeRunState();
-    out->final = (state & 1) != 0;
-    out->no_distance = (state & 2) != 0;
-    out->new_record = (state & 4) != 0;
+    out->final = (state & A11Y_HOME_RUN_FINAL) != 0;
+    out->no_distance = (state & A11Y_HOME_RUN_NO_DISTANCE) != 0;
+    out->new_record = (state & A11Y_HOME_RUN_NEW_RECORD) != 0;
 }
 
 bool a11y_game_single_player_mode(void) {

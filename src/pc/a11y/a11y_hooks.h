@@ -201,12 +201,13 @@ void pc_a11y_lobby_frame(const struct OnlineLobbyView* view);
  * rollback. */
 void pc_a11y_match_tick(uint64_t held_mask);
 
-/* A match has just been paused (gm_DoPauseChecksAndRoutine in
- * src/melee/gm/gmvs.c, once the pause flag is set), in any mode whose match
- * runs there, VS and Training included: pauser is the controller port that
- * paused, hints the pause screen's hint bits as gm_801A0FEC draws them (1
- * the reset hint, 2 Retry, 4 the stick), 0 when no pause screen is drawn.
- * Pause speech says the screen here. Nothing comes on unpause. */
+/* A match has just been paused and its pause screen drawn
+ * (gm_DoPauseChecksAndRoutine in src/melee/gm/gmvs.c, right after
+ * gm_801A0FEC), in any mode whose match runs there, VS included; Training
+ * (rule x3_6), which draws no pause screen, never reaches it. pauser is the
+ * controller port that paused, hints the hint bits as gm_801A0FEC draws them
+ * (1 the reset hint, 2 Retry, 4 the stick); with none it hides the whole
+ * screen. Pause speech says the screen here. Nothing comes on unpause. */
 void pc_a11y_match_paused(int pauser, int hints);
 
 /* Port 1's virtual pad is about to be published (publish_locked in

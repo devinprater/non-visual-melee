@@ -2,8 +2,11 @@
 /* Distances as the Home-Run Contest's screens show them, in tenths of a foot
  * or of a metre with the unit's label: "10.4 Ft.", "3.2 m"
  * (.scratch/home-run-contest/spec.md, "High scores" and "Units"). Which unit
- * a screen shows is the snapshot's to say (A11yDistanceUnit); the numbers and
- * the labels are here, for every reader that says a distance. */
+ * a screen shows is the snapshot's to say (A11yDistanceUnit). The words and
+ * the labels are here, for every reader that says a distance, and so is
+ * character select's truncation from centimetres; the distance meter keeps
+ * tenths of its own, which its snapshot (a11y_game_home_run) works out as the
+ * meter does. */
 #pragma once
 #include "game_access.h"
 #include <cstdint>

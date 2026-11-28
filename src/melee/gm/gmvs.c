@@ -1156,9 +1156,9 @@ void gm_DoPauseChecksAndRoutine(VsSceneController* arg0, int arg1)
                     var_r4 |= 4;
                 }
                 gm_801A0FEC(pauser, var_r4);
+                pc_a11y_match_paused(pauser, var_r4);
             }
             gm_SetDbPauseFlag((s64) arg1);
-            pc_a11y_match_paused(pauser, arg0->start.x3_6 ? 0 : var_r4);
             if (arg0->start.x4_0) {
                 pauserSlot = gm_GetSlotByPlayerId(pauser);
                 if (arg0->start.on_pause_override != NULL) {

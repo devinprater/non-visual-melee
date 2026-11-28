@@ -31,3 +31,18 @@ The maintainer plays the Home-Run Contest with NVDA and judges the wording and p
 ## Done when
 
 The findings are recorded below, each either fixed or filed as its own issue, and `CLAUDE.md`'s status lines say the Home-Run Contest and the pause screen were play-tested.
+
+## Comments
+
+### 2026-11-28, code review (agent)
+
+The review of 01 to 03 left these for the maintainer; its fixes are in their own commit.
+
+- **The pause line runs on after the pause.** "Paused. Z, retry. L+R+A+Start, reset." takes a few seconds, and nothing cuts it: no unpause hook, and the first distance announcement comes only once Sandbag passes the platform's end. A quick Start or Z leaves the hints reading over a 10-second attempt. Listen for it; if it grates, the match tick could stop speech on the first unpaused tick while the pause line is still the last thing said (`pause_speech.cpp`). Recommendation: decide by ear here.
+- **Ready to fight can now go unsaid.** Since 01, "Ready to fight. Press Start." said alone right after character select's opening is queued behind it (`css_speech.cpp`, `m_opening_last`), in every mode, VS included. A D-pad step pressed while the opening still reads interrupts both, so the banner, still up, goes unsaid. Before 01 the banner cut the opening off instead. Listen on a return from an attempt with a quick step; if it matters, a step that interrupts a queued Ready to fight could add it to its own line. Recommendation: keep the queueing, decide the step case by ear.
+- **CLAUDE.md, three wording points** (left alone: CLAUDE.md is the maintainer's to edit):
+  - The pause screen's status line names the hook's call site ("the `pc_a11y_match_paused` hook in `gm_DoPauseChecksAndRoutine`"), which the rule opening "Accessibility status" leaves to the grep: "the `pc_a11y_match_paused` hook" would do.
+  - The isolation rule's new sentence on accessors names its one instance and where it is declared ("so far `gm_a11y_HomeRunState` in `gm_180A.c`, declared in `game_access.c` beside its one use"), which the grep, the status line and `gameplay-state.md` already say; the general rule alone would do. The bullet now lists five kinds of footprint after "one-line hooks and nothing else"; sub-bullets, one per kind, would read better by heading and line.
+  - The Home-Run Contest's status line, "the snapshots' record panel in `a11y_game_css_state` and `a11y_game_home_run`", reads as if both held the record panel: "the record panel in the snapshot `a11y_game_css_state`, the snapshot `a11y_game_home_run`".
+- **"Record panel" against `CONTEXT.md`.** The code names character select's bottom-right panel the record panel (`A11yCssRecordPanel`, `css_records`), built for 05's Target Test and Multi-Man records too, while `CONTEXT.md`'s High score entry lists "Record" under Avoid. Options: a "Record panel" entry in `CONTEXT.md`, or another name in the code. Recommendation: the entry, since the panel holds more than high scores once 05 lands.
+- **The record rows' shape, for 05.** `A11yCssRecord` (`game_access.h`) carries `unit` on each of its 26 rows, though one answer serves the screen, and a `centimetres` value that 05's counts and times will not fit. Recommendation: reshape it in 05, when its rows are known.
