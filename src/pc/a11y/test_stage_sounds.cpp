@@ -2,7 +2,8 @@
 /* Stage sounds against a fake engine: the stages' banks and the banks
  * around them; a stage's sound muted as it starts and held at 0 each tick,
  * a fighter's or the game's own left alone, nothing muted with the switch
- * on, each muted voice given its volume back when it is switched on again,
+ * on, one left playing while on muted once it goes off, each muted voice
+ * given its volume back when it is switched on again,
  * and a voice that has ended let go. Supplies its own pc_log_line. */
 #include "stage_sounds.hpp"
 #include <cassert>
@@ -60,10 +61,11 @@ void test_mute() {
     Engine engine;
     StageSounds stage(engine.set_volume());
 
-    /* On: nothing muted. */
+    /* On: nothing muted. The voice then ends unheard by the switch. */
     std::uint8_t volume = 200;
     assert(!stage.started(false, 1, kCorneria, &volume));
     assert(volume == 200 && stage.muted() == 0);
+    engine.ended[1] = true;
 
     /* Off: a stage's sound starts at 0; a fighter's and the game's own
      * play on. */
@@ -90,6 +92,20 @@ void test_mute() {
     stage.tick(false);
     assert(engine.volumes[5] == 150);
     assert(stage.muted() == 0);
+
+    /* A stage's sound left playing while on is muted once the switch goes
+     * off, and given back when it comes on again; the game's own sound is
+     * never touched. */
+    volume = 120;
+    assert(!stage.started(false, 6, kCorneria, &volume));
+    assert(!stage.started(false, 7, kMain, &volume));
+    assert(volume == 120);
+    stage.tick(false);
+    assert(engine.volumes.count(6) == 0);
+    stage.tick(true);
+    assert(engine.volumes[6] == 0 && engine.volumes.count(7) == 0);
+    stage.tick(false);
+    assert(engine.volumes[6] == 120);
 }
 
 }  // namespace

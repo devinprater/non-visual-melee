@@ -5,8 +5,10 @@
  * sounds come from that stage's own sound bank (castle.ssm to
  * pstadium.ssm, lbaudio_ax.c's ssm_files), so the bank a sound id falls in
  * says whose it is. A muted sound plays at volume 0, and is held there
- * each tick, since the stage's own code fades its long sounds in and out;
- * switched back on, each one still playing gets its volume back. Only the
+ * each tick, since the stage's own code fades its long sounds in and out.
+ * Every stage sound is kept track of, so one already playing when the
+ * switch goes off is muted too; switched back on, each muted one still
+ * playing gets its volume back. Only the
  * game's sound engine is touched, never the simulation. Game thread only. */
 #pragma once
 #include <cstdint>
@@ -34,24 +36,27 @@ public:
     explicit StageSounds(SetVolume set_volume) : m_set_volume(std::move(set_volume)) {}
 
     /* A sound's voice has started (pc_a11y_sfx_started), before it first
-     * sounds, from the given bank. With mute, a stage's sound is started at
-     * volume 0 and held there; true when it was muted. */
+     * sounds, from the given bank. A stage's sound is kept track of, and
+     * with mute started at volume 0 and held there; true when it was
+     * muted. */
     bool started(bool mute, int voice, int bank, std::uint8_t* volume);
 
-    /* Once a tick: each muted voice held at 0, or with mute off given its
-     * volume back and let go. A voice that has ended is let go. */
+    /* Once a tick: with mute, each stage voice held at 0; without, each
+     * muted one given its volume back. A voice found ended is let go. */
     void tick(bool mute);
 
-    std::size_t muted() const { return m_voices.size(); }
+    /* The voices held at 0. */
+    std::size_t muted() const;
 
 private:
-    struct Muted {
+    struct Tracked {
         int voice;
         std::uint8_t volume; /* its own, as it started */
+        bool muted;
     };
 
     SetVolume m_set_volume;
-    std::vector<Muted> m_voices;
+    std::vector<Tracked> m_voices;
 };
 
 }  // namespace a11y

@@ -122,7 +122,8 @@ The game itself plays every fighter's sounds in the middle. Non-Visual
 Melee places them instead: an opponent's attacks, jumps, landings and the
 hits they take come from their side of you, and grow quieter the further
 away they are, so you can hear where the action is. Your own fighter's
-sounds stay in the middle at full volume. In the accessibility settings,
+sounds play at full volume, in the middle when sounds are placed from
+you, or from where you stand when they are placed across the stage. In the accessibility settings,
 under Cue settings, you can switch it off, choose whether sounds are placed
 from you or across the stage, and set how quiet far sounds get.
 

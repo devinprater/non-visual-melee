@@ -115,17 +115,25 @@ void SfxPositions::tick(bool on, const A11yMatchState& match, const A11ySfxSourc
             }
         }
     }
-    /* Follow each voice to its fighter, dropping those that have ended. */
+    /* Follow each voice to its fighter. Set only once its place has moved:
+     * the engine's setters check a voice before taking its lock, so each
+     * call races the audio thread ending that voice, and a still fighter's
+     * sounds need none. A voice found ended then is let go; one never moved
+     * waits for follow() to make room. */
     std::erase_if(m_voices, [&](Followed& v) {
         const std::optional<SfxPlace>& place = m_places[v.source.slot][v.source.index];
-        if (place.has_value() && std::abs(place->pan - v.pan) >= kRepanStep) {
-            v.pan = place->pan;
-            m_engine.remember(v.voice, v.pan);
+        if (!place.has_value() || std::abs(place->pan - v.pan) < kRepanStep) {
+            return false;
         }
-        /* Set every tick, the pan unchanged included, so an ended voice is
-         * let go. */
+        v.pan = place->pan;
+        m_engine.remember(v.voice, v.pan);
         return !m_engine.set_pan(v.voice, v.pan);
     });
+}
+
+void SfxPositions::skip_start() {
+    m_named.reset();
+    m_hint = -1;
 }
 
 void SfxPositions::started(
@@ -162,13 +170,20 @@ void SfxPositions::started(
 }
 
 void SfxPositions::follow(int voice, SfxSource source, std::uint8_t pan) {
-    if (m_voices.size() < kMostFollowed) {
-        m_voices.push_back(Followed{voice, source, pan});
+    /* Full: the oldest has most likely ended. */
+    if (m_voices.size() >= kMostFollowed) {
+        m_voices.erase(m_voices.begin());
     }
+    m_voices.push_back(Followed{voice, source, pan});
 }
 
 void SfxPositions::forget() {
     m_placing = false;
+    /* A voice still playing takes its script's pans as the game made them
+     * again. */
+    for (const Followed& v : m_voices) {
+        m_engine.remember(v.voice, 0x80);
+    }
     for (auto& row : m_places) {
         for (auto& place : row) {
             place.reset();

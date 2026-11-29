@@ -277,7 +277,7 @@ A pulse from the loose item within reach, or else the nearest loose item (`item_
 
 ### Mental model
 
-The game plays every fighter's sounds centred, at the volume the move asks for: a sighted player's eyes place them. Positional sound effects (`sfx_position.cpp`, driven from `CueSystem`) place them by ear instead: a fighter's sound is panned to where that fighter is, from you or across the stage, and played quieter the further it is from you. Your own fighter's sounds stay centred at their own volume. Unlike a cue, nothing new plays: the fork changes the volume and pan of the game's own voices in the game's own engine (`src/sysdolphin/baselib/axdriver.c`), which mixes in stereo; the game's Sound option must be Stereo, or the synth sums every voice to the centre.
+The game plays every fighter's sounds centred, at the volume the move asks for: a sighted player's eyes place them. Positional sound effects (`sfx_position.cpp`, driven from `CueSystem`) place them by ear instead: a fighter's sound is panned to where that fighter is, from you or across the stage, and played quieter the further it is from you. Your own fighter's sounds play at their own volume, centred when placed from you, and from where you stand when placed across the stage. Unlike a cue, nothing new plays: the fork changes the volume and pan of the game's own voices in the game's own engine (`src/sysdolphin/baselib/axdriver.c`), which mixes in stereo; the game's Sound option must be Stereo, or the synth sums every voice to the centre.
 
 ### Knowing whose sound it is
 
@@ -299,11 +299,11 @@ A sound's script may also set an absolute pan of its own, a pan command near the
 
 ### Following and letting go
 
-Each tick (after the cues' snapshot, in `CueSystem::tick`) works out the place of every fighter present, the main fighter and the sub fighter (Nana) of each slot, and pans each followed voice again once its fighter's place has moved a little, so a long sound, a charge or a reflector, moves with the fighter. The engine's answer tells when a voice has ended, and it is let go. Volume is set at the start only: a later volume change is the game's own (a fade).
+Each tick (after the cues' snapshot, in `CueSystem::tick`) works out the place of every fighter present, the main fighter and the sub fighter (Nana) of each slot, and pans each followed voice again once its fighter's place has moved a little, so a long sound, a charge or a reflector, moves with the fighter. A voice is set only when its place has moved: the engine's setters check a voice before taking its lock, so each call races the audio thread ending it. The engine's answer then tells when a voice has ended, and it is let go; with the list full, the oldest is let go. An engine start's volume is set at the start only, since a later volume change is the game's own (a fade); a sound object's volume, which the game sets each frame, is scaled each frame by its fighter's current gain.
 
 ### Online and rollback
 
-Only the sound engine is touched, never the simulation: the voice ids the fork uses are the engine's own, never the netplay handles the game keeps, so nothing is counted in a frame's call order (`src/pc/net_sfx.h`). Every hook is silent while `pc_net_resim()` is true. A start that a rollback leaves late, played when the re-run catches up, is not placed.
+Only the sound engine is touched, never the simulation: the voice ids the fork uses are the engine's own, never the netplay handles the game keeps, so nothing is counted in a frame's call order (`src/pc/net_sfx.h`). The start, name and hint hooks are silent while `pc_net_resim()` is true; the sound-object pan and volume hooks answer during a re-run too, with the last tick's places, since the game sets those every frame and a gap would snap them to the centre. A start that a rollback leaves late, played when the re-run catches up, is not placed.
 
 ### Its settings
 
@@ -317,11 +317,11 @@ A switch, Stage sounds, mutes the sounds a stage makes of its own (Corneria's Ar
 
 ### Knowing a stage's sound
 
-Every sound id falls in one bank, one of the game's `.ssm` files (`ssm_files` in `lbaudio_ax.c`), and each stage with sounds of its own has its own bank, `castle.ssm` to `pstadium.ssm`. `pc_a11y_sfx_started` now carries the sound id, and the game's own lookup, `lbAudioAx_80023130` (through `a11y_game_sfx_bank`), gives the bank. No hook in the stages' code is needed. A stage's sound that comes from a shared bank (`main.ssm`) is not caught, nor are the Adventure stages' (`1padv.ssm`).
+Every sound id falls in one bank, one of the game's `.ssm` files (`ssm_files` in `lbaudio_ax.c`), and each stage with sounds of its own has its own bank, `castle.ssm` to `pstadium.ssm`. `pc_a11y_sfx_started` carries the sound id, and the game's own lookup, `lbAudioAx_80023130` (through `a11y_game_sfx_bank`), gives the bank. No hook in the stages' code is needed. A stage's sound that comes from a shared bank (`main.ssm`) is not caught, nor are the Adventure stages' (`1padv.ssm`).
 
 ### Holding it silent
 
-A muted sound starts at volume 0. The stages' own code fades its long sounds in and out (`ground.c`), so each tick sets every muted voice back to 0 until it ends; switched back on, each one still playing gets its own starting volume back. Like positional sound effects it follows Accessibility, touches only the sound engine, and is gated on `pc_net_resim()`.
+A muted sound starts at volume 0. The stages' own code fades its long sounds in and out (`ground.c`), so each tick sets every muted voice back to 0 until it ends. Every stage sound is kept track of from its start, so one already playing when the switch goes off is muted too; switched back on, each one still playing gets its own starting volume back. Like positional sound effects it follows Accessibility, touches only the sound engine, and is gated on `pc_net_resim()`.
 
 ## Preview
 

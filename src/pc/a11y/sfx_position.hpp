@@ -113,6 +113,10 @@ public:
      * for that start alone, and only until the next tick. */
     void track_hint(int track) { m_hint = track; }
 
+    /* A start that is not placed here (a stage's sound muted) takes the
+     * name or hint given for it, so the next start never inherits it. */
+    void skip_start();
+
     /* A scene was entered: nothing is placed or followed until the next
      * tick of a match. */
     void forget();

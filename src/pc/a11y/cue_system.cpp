@@ -76,7 +76,8 @@ struct SfxValues {
                 true, true}),
             group.add_switch(SwitchSpec{"relative", "Sound effects relative to you",
                 "On, a fighter's sounds come from their side of you, your own from the middle; "
-                "off, from where they are across the stage, as the position cues pan.",
+                "off, everyone's, yours too, from where they are across the stage, as the "
+                "position cues pan.",
                 defaults.relative, true}),
             group.add_number(NumberSpec{"far_level", "Far sound effects level",
                 "How loud a fighter's sounds are at the far distance and beyond; close to you "
@@ -254,6 +255,7 @@ bool CueSystem::mute_stage_sounds() const {
 void CueSystem::sfx_started(int voice, int sound, int track, std::uint8_t* volume,
     std::uint8_t* pan, std::uint8_t* script_pan) {
     if (m_stage_sounds->started(mute_stage_sounds(), voice, a11y_game_sfx_bank(sound), volume)) {
+        m_sfx->skip_start();
         return;
     }
     m_sfx->started(voice, track, volume, pan, script_pan);

@@ -195,10 +195,15 @@ void test_driver() {
     sfx.tick(true, scene.match, scene.sources, m);
     assert(engine.pans[1] < 0x40);
     assert(engine.remembered[1] < 0x40);
-    assert(engine.pans[2] == 0x80);
+    /* Your own, unmoved from the middle, is not set again. */
+    assert(engine.pans.count(2) == 0);
 
-    /* The opponent's voice ends: let go at the next tick. */
+    /* The opponent's voice ends: a still fighter's voice is not set again,
+     * and it is let go once their place moves. */
     engine.ended[1] = true;
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(sfx.followed() == 2);
+    scene.move(100.0f);
     sfx.tick(true, scene.match, scene.sources, m);
     assert(sfx.followed() == 1);
 
