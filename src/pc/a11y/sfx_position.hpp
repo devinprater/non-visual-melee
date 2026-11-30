@@ -101,10 +101,10 @@ public:
 
     /* A sound's voice has started (pc_a11y_sfx_started), before it first
      * sounds: a fighter's, by its track, a hit's hint or the name given just
-     * before it, has its volume scaled and its pan and script pan set, and
-     * is followed. Any other sound is left as it is. */
-    void started(
-        int voice, int track, std::uint8_t* volume, std::uint8_t* pan, std::uint8_t* script_pan);
+     * before it, has its volume scaled and its pan set, its place
+     * remembered for the layers after the first, and is followed. Any other
+     * sound is left as it is. */
+    void started(int voice, int track, std::uint8_t* volume, std::uint8_t* pan);
 
     /* The next start is this fighter's (pc_a11y_fighter_sfx, before a
      * start with no track of its own). Good for that start alone, and only

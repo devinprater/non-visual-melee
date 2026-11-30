@@ -244,7 +244,7 @@ void AXDriverExec(HSD_SM* v)
 
                 v->vID = HSD_SynthSFXPlayWithGroup(
                     v->fid, v->x1A, v->volume,
-                    (v->flags & 0x20000) ? v->pan : v->x1C, v->pri, v->itdflag,
+                    (v->flags & 0x20000) ? v->pan : pc_a11y_sfx_script_pan(v->unk, v->x1C), v->pri, v->itdflag,
                     v->track, pitch1, pitch2, left_inv_sqrt * tmp2, left_sqrt,
                     right_sqrt * left_inv_sqrt);
 
@@ -270,7 +270,7 @@ void AXDriverExec(HSD_SM* v)
                 HSD_SynthSFXSetVolumeFade(v->vID, v->x1A, 0);
                 break;
             case 0x8:
-                HSD_SynthSFXSetPan(v->vID, v->x1C);
+                HSD_SynthSFXSetPan(v->vID, pc_a11y_sfx_script_pan(v->unk, v->x1C));
                 break;
             case 0x10:
                 break;
@@ -420,7 +420,6 @@ void AXDriverInterp(HSD_SM* v)
         case 8:
             v->flags |= 8;
             v->x1C = v->cmd_stream->v;
-            v->x1C = pc_a11y_sfx_script_pan(v->unk, v->x1C);
             break;
         case 9:
             v->flags |= 8;
@@ -759,7 +758,7 @@ int HSD_AudioSFXStartParam(int sound_id, u8 volume, u8 pan, int track,
     v->unk =
         (vidhigh << 7) | ((u8*) v - (u8*) AXDriver_804C45A0) / sizeof(HSD_SM);
     vidhigh++;
-    pc_a11y_sfx_started(v->unk, sound_id, track, &v->volume, &v->pan, &v->x1C);
+    pc_a11y_sfx_started(v->unk, sound_id, track, &v->volume, &v->pan);
 
     enabled = OSDisableInterrupts();
     v->flags = (v->flags & ~SMSTATE_MASK) | SMSTATE_ACTIVE;

@@ -79,8 +79,7 @@ public:
     /* A game sound's voice has started (pc_a11y_sfx_started): a stage's
      * own sound is muted with Stage sounds off (StageSounds), a fighter's
      * placed where its fighter is (SfxPositions). */
-    void sfx_started(int voice, int sound, int track, std::uint8_t* volume, std::uint8_t* pan,
-        std::uint8_t* script_pan);
+    void sfx_started(int voice, int sound, int track, std::uint8_t* volume, std::uint8_t* pan);
     /* A fighter's sound without a track of its own is about to start
      * (pc_a11y_fighter_sfx, pc_a11y_sound_object_starting). */
     void fighter_sfx(int slot, bool sub);

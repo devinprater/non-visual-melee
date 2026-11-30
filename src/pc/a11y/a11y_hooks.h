@@ -218,18 +218,21 @@ void pc_a11y_match_paused(int pauser, int hints);
  * its slot. The fork may change the voice's volume and pan (0 left, 0x80
  * centre, 0xFF right) to place the sound where its fighter is (positional
  * sound effects) or to mute a stage's own sounds (docs/a11y/cues.md).
- * script_pan is the pan the sound's own script starts each later layer
- * from (the voice's x1C): the engine uses pan for the first layer only.
- * Never reached for a rollback's re-run start. */
-void pc_a11y_sfx_started(
-    int voice, int sound, int track, uint8_t* volume, uint8_t* pan, uint8_t* script_pan);
+ * The engine gives pan to the first layer only; the later layers take the
+ * script's own pan through pc_a11y_sfx_script_pan. Never reached for a
+ * rollback's re-run start. */
+void pc_a11y_sfx_started(int voice, int sound, int track, uint8_t* volume, uint8_t* pan);
 
-/* A sound's own script has set an absolute pan (AXDriverInterp's pan
- * command in src/sysdolphin/baselib/axdriver.c), which the engine applies
- * at once. The pan to use: the script's own, or for a voice the fork placed
- * (pc_a11y_sfx_started), the script's distance from the centre added to
- * the voice's place, so the sound stays where its fighter is. On the
- * engine's audio thread: answers from a lock-free table and nothing else. */
+/* The engine is about to apply a sound's own script pan (the voice's x1C,
+ * in AXDriverExec in src/sysdolphin/baselib/axdriver.c): as a layer after
+ * the first starts, each loop of a looped sound included, or as the
+ * script's own pan command takes effect. The engine keeps the script's own
+ * pan, from the centre and moved by the script's absolute and relative pan
+ * commands, and asks here each time it applies it. The pan to use: the
+ * script's own, or for a voice the fork placed (pc_a11y_sfx_started), the
+ * script's distance from the centre added to the voice's place now, so
+ * each layer starts where its fighter is. On the engine's audio thread:
+ * answers from a lock-free table and nothing else. */
 int pc_a11y_sfx_script_pan(int voice, int pan);
 
 /* A fighter's sound is about to start with no track of its own to say

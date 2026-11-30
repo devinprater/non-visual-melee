@@ -255,13 +255,13 @@ bool CueSystem::mute_stage_sounds() const {
     return m_allowed && !m_sfx_values->stage_sounds.on();
 }
 
-void CueSystem::sfx_started(int voice, int sound, int track, std::uint8_t* volume,
-    std::uint8_t* pan, std::uint8_t* script_pan) {
+void CueSystem::sfx_started(
+    int voice, int sound, int track, std::uint8_t* volume, std::uint8_t* pan) {
     if (m_stage_sounds->started(mute_stage_sounds(), voice, a11y_game_sfx_bank(sound), volume)) {
         m_sfx->skip_start();
         return;
     }
-    m_sfx->started(voice, track, volume, pan, script_pan);
+    m_sfx->started(voice, track, volume, pan);
 }
 
 int CueSystem::sound_object_pan(int slot, bool sub, int pan) {

@@ -138,8 +138,7 @@ void SfxPositions::skip_start() {
     m_hint = -1;
 }
 
-void SfxPositions::started(
-    int voice, int track, std::uint8_t* volume, std::uint8_t* pan, std::uint8_t* script_pan) {
+void SfxPositions::started(int voice, int track, std::uint8_t* volume, std::uint8_t* pan) {
     /* Whose: its own track, else the track a hit asked for, else the fighter
      * named just before it. Each is good for this start alone. */
     std::optional<SfxSource> source = sfx_track_source(track);
@@ -161,11 +160,11 @@ void SfxPositions::started(
         return;
     }
     *volume = scaled(*volume, at->gain);
-    /* The pan the first layer takes, and the one its script starts each
-     * later layer from (the engine forgets the first after the first
-     * layer), so every layer of the sound is placed alike. */
+    /* The pan the first layer takes. Each later layer takes the script's
+     * own pan, which the engine moves by the remembered place as it starts
+     * the layer (sfx_script_pan.hpp), so every layer of the sound starts
+     * where its fighter is then. */
     *pan = at->pan;
-    *script_pan = at->pan;
     m_engine.remember(voice, at->pan);
     log_placed(track, *source, *volume, *at);
     follow(voice, *source, at->pan);

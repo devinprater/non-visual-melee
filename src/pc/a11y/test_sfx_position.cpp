@@ -12,11 +12,13 @@
  * everything forgotten at a scene. A sound on no fighter's track placed when the fighter hook
  * names it just before, for that start alone and within the tick. A hit's sound placed
  * by the track its caller asked for, once and within the tick. The pan a
- * sound's own script sets, taken as an offset from a placed voice's place. Supplies its own
- * pc_log_line. */
+ * sound's own script sets, taken as an offset from a placed voice's place, and a
+ * later layer's start after the fighter has moved, for a placed voice and
+ * one never placed. Supplies its own pc_log_line. */
 #include "sfx_position.hpp"
 #include "sfx_script_pan.hpp"
 #include "test_match_snapshot.hpp"
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstdarg>
@@ -163,29 +165,28 @@ void test_driver() {
     /* Before any tick nothing is placed. */
     std::uint8_t volume = 200;
     std::uint8_t pan = 0x80;
-    std::uint8_t script = 0x80;
-    sfx.started(1, 0x20, &volume, &pan, &script);
+    sfx.started(1, 0x20, &volume, &pan);
     assert(volume == 200 && pan == 0x80 && sfx.followed() == 0);
 
     sfx.tick(true, scene.match, scene.sources, m);
     /* The opponent's sound: to the right, quieter than at hand. */
-    sfx.started(1, 0x20, &volume, &pan, &script);
+    sfx.started(1, 0x20, &volume, &pan);
     assert(pan > 0xC0);
     assert(volume < 200 && volume > 0);
     assert(sfx.followed() == 1);
     /* Your own: centred at its own volume. */
     volume = 200;
     pan = 0x40;
-    sfx.started(2, 0x2A, &volume, &pan, &script);
+    sfx.started(2, 0x2A, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
     /* The stage's: left alone, not followed. */
     volume = 200;
     pan = 0x40;
-    sfx.started(3, 0x19, &volume, &pan, &script);
+    sfx.started(3, 0x19, &volume, &pan);
     assert(volume == 200 && pan == 0x40);
     assert(sfx.followed() == 2);
     /* No fighter in slot 4: left alone. */
-    sfx.started(4, 0x1E + 8, &volume, &pan, &script);
+    sfx.started(4, 0x1E + 8, &volume, &pan);
     assert(volume == 200 && pan == 0x40);
 
     /* Each placed voice's place is remembered for its script. */
@@ -212,7 +213,7 @@ void test_driver() {
 
     /* One that ends as its fighter moves: let go before it is set. */
     volume = 200;
-    sfx.started(8, 0x20, &volume, &pan, &script);
+    sfx.started(8, 0x20, &volume, &pan);
     assert(sfx.followed() == 2);
     engine.ended[8] = true;
     scene.move(100.0f);
@@ -225,20 +226,20 @@ void test_driver() {
     assert(sfx.followed() == 0);
     volume = 200;
     pan = 0x80;
-    sfx.started(5, 0x20, &volume, &pan, &script);
+    sfx.started(5, 0x20, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 
     /* Outside a match likewise. */
     scene.match.running = false;
     sfx.tick(true, scene.match, scene.sources, m);
-    sfx.started(6, 0x20, &volume, &pan, &script);
+    sfx.started(6, 0x20, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 
     /* A scene forgets what the last tick placed. */
     scene.match.running = true;
     sfx.tick(true, scene.match, scene.sources, m);
     sfx.forget();
-    sfx.started(7, 0x20, &volume, &pan, &script);
+    sfx.started(7, 0x20, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 }
 
@@ -255,28 +256,26 @@ void test_named_starts() {
      * left, quieter. */
     std::uint8_t volume = 200;
     std::uint8_t pan = 0x80;
-    std::uint8_t script = 0x80;
     sfx.fighter_next(SfxSource{1, 0});
-    sfx.started(10, 0, &volume, &pan, &script);
-    assert(pan == 0 && script == 0);
+    sfx.started(10, 0, &volume, &pan);
+    assert(pan == 0);
     assert(volume < 200 && volume > 0);
     assert(sfx.followed() == 1);
 
     /* The name is used up: the next start is no fighter's. */
     volume = 200;
     pan = 0x80;
-    script = 0x80;
-    sfx.started(11, 0, &volume, &pan, &script);
-    assert(volume == 200 && pan == 0x80 && script == 0x80);
+    sfx.started(11, 0, &volume, &pan);
+    assert(volume == 200 && pan == 0x80);
 
     /* Your own, named: centred, its volume untouched. */
     sfx.fighter_next(SfxSource{0, 0});
-    sfx.started(12, 0, &volume, &pan, &script);
-    assert(volume == 200 && pan == 0x80 && script == 0x80);
+    sfx.started(12, 0, &volume, &pan);
+    assert(volume == 200 && pan == 0x80);
 
     /* A fighter's own track wins over a name. */
     sfx.fighter_next(SfxSource{0, 0});
-    sfx.started(13, 0x20, &volume, &pan, &script);
+    sfx.started(13, 0x20, &volume, &pan);
     assert(pan == 0);
 
     /* A name the last tick left unused belongs to no start. */
@@ -284,13 +283,13 @@ void test_named_starts() {
     pan = 0x80;
     sfx.fighter_next(SfxSource{1, 0});
     sfx.tick(true, scene.match, scene.sources, m);
-    sfx.started(14, 0, &volume, &pan, &script);
+    sfx.started(14, 0, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 
     /* Off: never placed. */
     sfx.tick(false, scene.match, scene.sources, m);
     sfx.fighter_next(SfxSource{1, 0});
-    sfx.started(15, 0, &volume, &pan, &script);
+    sfx.started(15, 0, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 }
 
@@ -305,27 +304,26 @@ void test_track_hint() {
     /* The opponent is hit: placed on the right as it starts. */
     std::uint8_t volume = 200;
     std::uint8_t pan = 0x80;
-    std::uint8_t script = 0x80;
     sfx.track_hint(0x7E + 2);
-    sfx.started(20, 0, &volume, &pan, &script);
+    sfx.started(20, 0, &volume, &pan);
     assert(pan > 0xC0 && volume < 200);
     assert(sfx.followed() == 1);
 
     /* Used once: the next start is not placed by it. */
     volume = 200;
     pan = 0x80;
-    sfx.started(21, 0, &volume, &pan, &script);
+    sfx.started(21, 0, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 
     /* An item's hit asks for no track. */
     sfx.track_hint(-1);
-    sfx.started(22, 0, &volume, &pan, &script);
+    sfx.started(22, 0, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 
     /* A hint the tick left unused is dropped. */
     sfx.track_hint(0x7E + 2);
     sfx.tick(true, scene.match, scene.sources, m);
-    sfx.started(23, 0, &volume, &pan, &script);
+    sfx.started(23, 0, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 
     /* A hint whose start the engine refused gives way to the next name:
@@ -333,13 +331,13 @@ void test_track_hint() {
     sfx.tick(true, scene.match, scene.sources, m);
     sfx.track_hint(0x7E + 2);
     sfx.fighter_next(SfxSource{0, 0});
-    sfx.started(24, 0, &volume, &pan, &script);
+    sfx.started(24, 0, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 
     /* And a refused start's name gives way to the next hint, an item's. */
     sfx.fighter_next(SfxSource{1, 0});
     sfx.track_hint(-1);
-    sfx.started(25, 0, &volume, &pan, &script);
+    sfx.started(25, 0, &volume, &pan);
     assert(volume == 200 && pan == 0x80);
 }
 
@@ -370,6 +368,72 @@ void test_script_pan() {
     a11y::sfx_forget_pans();
 }
 
+/* A sound's later layers, and its script's pan commands, after its fighter
+ * has moved: the engine keeps the script's own pan (x1C in axdriver.c, the
+ * centre at the start, moved by the script's commands, never handed to the
+ * fork) and asks the table each time it applies it, at a later layer's
+ * start or at a pan command. A placed voice's layer starts at its fighter's
+ * place now, with the script's own offset; one never placed keeps the
+ * script's own pan, as the game made it. */
+void test_later_layers() {
+    a11y::sfx_forget_pans();
+    Engine engine;
+    SfxPositions sfx(SfxPositions::Engine{
+        [&engine](int voice, std::uint8_t pan) {
+            engine.pans[voice] = pan;
+            return true;
+        },
+        [&engine](int voice, std::uint8_t pan) {
+            engine.remembered[voice] = pan;
+            a11y::sfx_remember_pan(voice, pan);
+        },
+        [](int) { return true; },
+    });
+    SfxMapping m;
+    Scene scene(100.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+
+    /* The opponent's long sound starts on the right; a stage sound
+     * centred. */
+    constexpr int kLong = 40;
+    constexpr int kStage = 41;
+    std::uint8_t volume = 200;
+    std::uint8_t pan = 0x80;
+    sfx.started(kLong, 0x20, &volume, &pan);
+    const std::uint8_t right = pan;
+    assert(right == 0xFF);
+    volume = 200;
+    pan = 0x80;
+    sfx.started(kStage, 0x19, &volume, &pan);
+    /* A layer straight away: where the sound began. */
+    int script = 0x80;
+    assert(a11y::sfx_script_pan(kLong, script) == right);
+    assert(a11y::sfx_script_pan(kStage, script) == 0x80);
+
+    /* The opponent moves to your left and stops: the next layer starts
+     * where they are now, not where the sound began. */
+    scene.move(-50.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    sfx.tick(true, scene.match, scene.sources, m);
+    const std::uint8_t left = engine.pans[kLong];
+    assert(left == 64);
+    assert(a11y::sfx_script_pan(kLong, script) == left);
+
+    /* The script's relative pan command moves its own pan, a nudge of six
+     * to the left, which the next layer adds to the place. */
+    script = std::clamp(script - 6, 0, 0xFF);
+    assert(a11y::sfx_script_pan(kLong, script) == left - 6);
+    /* The stage's sound, never placed, takes the script's own pan as
+     * before, however the fighters move. */
+    assert(a11y::sfx_script_pan(kStage, script) == 0x80 - 6);
+    assert(engine.remembered.count(kStage) == 0);
+
+    /* Off: a voice still playing takes its script's own pans again. */
+    sfx.tick(false, scene.match, scene.sources, m);
+    assert(a11y::sfx_script_pan(kLong, script) == 0x80 - 6);
+    a11y::sfx_forget_pans();
+}
+
 /* A long sound (a charge) outlives far more short ones than the engine
  * has voices, and still follows its fighter. */
 void test_long_sound_outlives_the_cap() {
@@ -380,12 +444,11 @@ void test_long_sound_outlives_the_cap() {
     sfx.tick(true, scene.match, scene.sources, m);
     std::uint8_t volume = 200;
     std::uint8_t pan = 0x80;
-    std::uint8_t script = 0x80;
     constexpr int kCharge = 1;
-    sfx.started(kCharge, 0x20, &volume, &pan, &script);
+    sfx.started(kCharge, 0x20, &volume, &pan);
     for (int voice = 2; voice < 2 + 3 * 0x60; voice++) {
         volume = 200;
-        sfx.started(voice, 0x20, &volume, &pan, &script);
+        sfx.started(voice, 0x20, &volume, &pan);
         sfx.tick(true, scene.match, scene.sources, m);
         engine.ended[voice] = true;
     }
@@ -398,7 +461,7 @@ void test_long_sound_outlives_the_cap() {
     /* The cap still holds as a backstop, past the engine's pool of live
      * voices. */
     for (int voice = 1000; voice < 1000 + 0x61; voice++) {
-        sfx.started(voice, 0x20, &volume, &pan, &script);
+        sfx.started(voice, 0x20, &volume, &pan);
     }
     assert(sfx.followed() == 0x60);
 }
@@ -414,10 +477,9 @@ void test_stage_mode_pans_your_own() {
     sfx.tick(true, scene.match, scene.sources, m);
     std::uint8_t volume = 200;
     std::uint8_t pan = 0x80;
-    std::uint8_t script = 0x80;
     /* Your own, on the stage's right edge: to the right at its own
      * volume. */
-    sfx.started(1, 0x1E, &volume, &pan, &script);
+    sfx.started(1, 0x1E, &volume, &pan);
     assert(pan == 0xFF && volume == 200);
 }
 
@@ -432,6 +494,7 @@ int main() {
     test_named_starts();
     test_track_hint();
     test_script_pan();
+    test_later_layers();
     test_long_sound_outlives_the_cap();
     test_stage_mode_pans_your_own();
     std::cout << "sfx_position: all tests passed\n";

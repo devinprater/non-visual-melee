@@ -728,14 +728,14 @@ extern "C" void pc_a11y_match_paused(int pauser, int hints) {
 }
 
 extern "C" void pc_a11y_sfx_started(
-    int voice, int sound, int track, uint8_t* volume, uint8_t* pan, uint8_t* script_pan) {
+    int voice, int sound, int track, uint8_t* volume, uint8_t* pan) {
     /* A re-run frame starts no second sound, but a private start (a cue
      * through the game's path) plays again on each: leave every start of a
      * re-run alone. */
     if (s_cue_system == nullptr || pc_net_resim()) {
         return;
     }
-    s_cue_system->sfx_started(voice, sound, track, volume, pan, script_pan);
+    s_cue_system->sfx_started(voice, sound, track, volume, pan);
 }
 
 extern "C" int pc_a11y_sfx_script_pan(int voice, int pan) {
