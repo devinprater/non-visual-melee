@@ -14,6 +14,14 @@ What changed in each release of Non-Visual Melee, newest first.
 - **The pause screen in 1P Mode.** Pausing a 1P mode's match, Training
   aside, says "Paused" and the buttons the screen offers: Z to retry, where
   the mode has it, and L+R+A+Start to leave the match.
+- **Positional sound effects:** each fighter's own sounds, such as attacks,
+  jumps, landings and hits, now come from where that fighter is and grow
+  quieter with distance, instead of always playing in the middle. Your own
+  fighter's sounds stay in the middle. Switch it off, or set it, in Cue
+  settings.
+- **Stage sounds switch:** mutes the sounds a stage makes of its own, such
+  as Corneria's Arwings or Mute City's cars, so the fighters are easier to
+  hear. In Cue settings. The stage's echo is the separate Reverb setting.
 
 ### Fixed
 
