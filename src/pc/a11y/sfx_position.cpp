@@ -111,6 +111,12 @@ void SfxPositions::tick(bool on, const A11yMatchState& match, const A11ySfxSourc
             std::optional<SfxPlace>& place = m_places[slot][index];
             if (!f.present) {
                 place.reset();
+            } else if (match.you.out) {
+                /* Knocked out or waiting to respawn, your position is where
+                 * you left the stage or sleep: no you to place from, so
+                 * across the stage at the sound's own volume. */
+                place = SfxPlace{
+                    sfx_engine_pan(stage_pan(match.stage, f.x, mapping.pan_to_camera)), 1.0f};
             } else if (slot == match.you.slot && index == 0 && mapping.relative) {
                 /* Your own sounds, from you: centred at their own volume. */
                 place = SfxPlace{};

@@ -6,7 +6,9 @@
  * further it is from you, so a blind player hears where an attack, a jump
  * or a landing happened. Your own fighter's sounds keep their own volume,
  * centred when placed from you and from where you stand when placed across
- * the stage. Only the game's sound engine is touched, never the
+ * the stage. While you are out, with no you to hear from, every fighter's
+ * sounds are placed across the stage at their own volume. Only the game's
+ * sound engine is touched, never the
  * simulation: a voice's volume and pan as it starts and while it plays.
  * Game thread only. */
 #pragma once
@@ -98,9 +100,10 @@ public:
      * ended, places every present fighter's sounds from you, pans each
      * followed voice to its fighter's place where that has moved, and sets
      * its volume to its own scaled by the place's gain where that has
-     * moved. Outside
-     * a match, or off, every place is forgotten and the voices are left to
-     * the game, so sounds start as the game made them. */
+     * moved. While you are out, every place is across the stage at gain 1,
+     * relative to you or not, until the first tick you are back in play.
+     * Outside a match, or off, every place is forgotten and the voices are
+     * left to the game, so sounds start as the game made them. */
     void tick(bool on, const A11yMatchState& match, const A11ySfxSources& sources,
         const SfxMapping& mapping);
 

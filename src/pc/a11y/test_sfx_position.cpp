@@ -16,9 +16,12 @@
  * later layer's start after the fighter has moved, for a placed voice and
  * one never placed. A followed voice's volume following its fighter's
  * distance, the game's own fades on it kept and scaled, and the fork's own
- * volume calls passing the engine's hook unscaled. Supplies its own
+ * volume calls passing the engine's hook unscaled. While you are out, every
+ * sound placed across the stage at its own volume, relative to you or not,
+ * and the followed voices moving there and back. Supplies its own
  * pc_log_line. */
 #include "sfx_position.hpp"
+#include "position_cue.hpp"
 #include "sfx_script_pan.hpp"
 #include "test_match_snapshot.hpp"
 #include <algorithm>
@@ -599,6 +602,80 @@ void test_stage_mode_pans_your_own() {
     assert(pan == 0xFF && volume == 200);
 }
 
+/* While you are out (knocked out, or between death and respawn) there is
+ * no you to place from: every fighter's sounds across the stage, at their
+ * own volume, whatever relative to you says; back in play, from you again
+ * at the next tick, the followed voices with it both ways. */
+void test_while_you_are_out() {
+    const A11yStageFrame stage = final_destination();
+    const auto across = [&stage](float x, bool to_camera = true) {
+        return a11y::sfx_engine_pan(a11y::stage_pan(stage, x, to_camera));
+    };
+    for (const bool relative : {true, false}) {
+        for (const bool to_camera : {true, false}) {
+            Engine engine;
+            SfxPositions sfx(engine.calls());
+            SfxMapping m;
+            m.relative = relative;
+            m.pan_to_camera = to_camera;
+            /* You out past the left blast zone, the opponent far to your
+             * right. */
+            Scene scene(85.0f);
+            scene.match.you = fighter(0, -260.0f, -150.0f);
+            scene.match.you.out = true;
+            scene.sources.fighters[0][0] = A11ySfxFighter{true, -260.0f, -150.0f};
+            sfx.tick(true, scene.match, scene.sources, m);
+            std::uint8_t volume = 200;
+            std::uint8_t pan = 0x80;
+            sfx.started(1, 0x20, &volume, &pan);
+            assert(pan == across(85.0f, to_camera) && volume == 200);
+            assert((sfx.place(SfxSource{1, 0}) == SfxPlace{across(85.0f, to_camera), 1.0f}));
+            /* Your own, if it makes one, from where it is on the stage. */
+            volume = 200;
+            sfx.started(2, 0x1E, &volume, &pan);
+            assert(pan == 0 && volume == 200);
+        }
+    }
+
+    /* The followed voices follow the switch both ways. */
+    Engine engine;
+    SfxPositions sfx(engine.calls());
+    engine.hooked = &sfx;
+    SfxMapping m;
+    m.near_distance = 10.0f;
+    m.far_distance = 110.0f;
+    m.far_level = 0.25f;
+    /* In play, the opponent 60 to your right: right and half the volume. */
+    Scene scene(60.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    constexpr int kLong = 30;
+    std::uint8_t volume = 200;
+    std::uint8_t pan = 0x80;
+    sfx.started(kLong, 0x20, &volume, &pan);
+    const std::uint8_t from_you = pan;
+    assert(volume == 100 && from_you > 0xC0);
+
+    /* You are knocked out: at the next tick the long sound moves to where
+     * the opponent is on the stage and rises to its own volume. */
+    scene.match.you = fighter(0, 250.0f, 0.0f);
+    scene.match.you.out = true;
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(engine.pans[kLong] == across(60.0f));
+    assert(engine.volumes[kLong] == 200);
+    /* The game's own volume on it is let through at its own level. */
+    engine.set_volume(kLong, 120);
+    assert(engine.volumes[kLong] == 120);
+
+    /* Back in play, on the respawn platform above the centre: from you
+     * again, the game's latest volume scaled by the distance. */
+    scene.match.you = fighter(0, 60.0f, 60.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(engine.pans[kLong] == 0x80);
+    assert(engine.volumes[kLong] == 60);
+    engine.set_volume(kLong, 200);
+    assert(engine.volumes[kLong] == 100);
+}
+
 }  // namespace
 
 int main() {
@@ -614,6 +691,7 @@ int main() {
     test_volume_follows();
     test_long_sound_outlives_the_cap();
     test_stage_mode_pans_your_own();
+    test_while_you_are_out();
     std::cout << "sfx_position: all tests passed\n";
     return 0;
 }
