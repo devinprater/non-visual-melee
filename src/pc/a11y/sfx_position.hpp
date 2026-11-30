@@ -4,8 +4,9 @@
  * player's eyes do the placing. Here each fighter sound is panned to where
  * its fighter is, from you or across the stage, and played quieter the
  * further it is from you, so a blind player hears where an attack, a jump
- * or a landing happened. Your own fighter's sounds stay centred at their
- * own volume. Only the game's sound engine is touched, never the
+ * or a landing happened. Your own fighter's sounds keep their own volume,
+ * centred when placed from you and from where you stand when placed across
+ * the stage. Only the game's sound engine is touched, never the
  * simulation: a voice's volume as it starts and its pan while it plays.
  * Game thread only. */
 #pragma once
@@ -105,13 +106,21 @@ public:
 
     /* The next start is this fighter's (pc_a11y_fighter_sfx, before a
      * start with no track of its own). Good for that start alone, and only
-     * until the next tick. */
-    void fighter_next(SfxSource source) { m_named = source; }
+     * until the next tick. It replaces a hint still waiting: a start the
+     * engine refused never takes its hint. */
+    void fighter_next(SfxSource source) {
+        m_named = source;
+        m_hint = -1;
+    }
 
     /* The next start is a hit's whose caller asked for this track, which
      * the start drops (pc_a11y_sfx_track_hint): placed as if on it. Good
-     * for that start alone, and only until the next tick. */
-    void track_hint(int track) { m_hint = track; }
+     * for that start alone, and only until the next tick. It replaces a
+     * name still waiting, as fighter_next replaces a hint. */
+    void track_hint(int track) {
+        m_hint = track;
+        m_named.reset();
+    }
 
     /* A start that is not placed here (a stage's sound muted) takes the
      * name or hint given for it, so the next start never inherits it. */

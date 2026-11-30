@@ -314,6 +314,20 @@ void test_track_hint() {
     sfx.tick(true, scene.match, scene.sources, m);
     sfx.started(23, 0, &volume, &pan, &script);
     assert(volume == 200 && pan == 0x80);
+
+    /* A hint whose start the engine refused gives way to the next name:
+     * your own sound stays yours, centred. */
+    sfx.tick(true, scene.match, scene.sources, m);
+    sfx.track_hint(0x7E + 2);
+    sfx.fighter_next(SfxSource{0, 0});
+    sfx.started(24, 0, &volume, &pan, &script);
+    assert(volume == 200 && pan == 0x80);
+
+    /* And a refused start's name gives way to the next hint, an item's. */
+    sfx.fighter_next(SfxSource{1, 0});
+    sfx.track_hint(-1);
+    sfx.started(25, 0, &volume, &pan, &script);
+    assert(volume == 200 && pan == 0x80);
 }
 
 /* A sound's own script's absolute pan: an offset from the voice's place,

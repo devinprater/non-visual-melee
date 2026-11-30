@@ -137,9 +137,11 @@ Melee places them instead: an opponent's attacks, jumps, landings and the
 hits they take come from their side of you, and grow quieter the further
 away they are, so you can hear where the action is. Your own fighter's
 sounds play at full volume, in the middle when sounds are placed from
-you, or from where you stand when they are placed across the stage. In the accessibility settings,
-under Cue settings, you can switch it off, choose whether sounds are placed
-from you or across the stage, and set how quiet far sounds get.
+you, or from where you stand when they are placed across the stage. In
+the accessibility settings, under Cue settings, Positional sound effects
+switches it off, Sound effects relative to you chooses whether sounds are
+placed from you or across the stage, and Far sound effects level sets how
+quiet far sounds get.
 
 For this to work, the game's own sound must be in stereo: in the game's
 Options, Sound, choose Stereo rather than Mono.
@@ -153,8 +155,9 @@ easier to hear. A stage hazard then comes without its sound, so keep it on
 if you rely on hearing one coming.
 
 The echo some stages add to every sound, such as on Final Destination, is
-a different setting: Reverb, with the volumes in the launcher's Settings
-and in the port menu. Switch it off for dry, easier to place sounds.
+a different setting: Reverb, in the Audio category of the launcher's
+Settings and of the port menu. Switch it off for dry, easier to place
+sounds.
 
 ### What is not included
 

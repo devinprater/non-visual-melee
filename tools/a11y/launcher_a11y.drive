@@ -1,10 +1,10 @@
 # The launcher's Accessibility category: the top level read in its turn and
 # round to the first, Steering off and on again there; Cue settings opened
 # by Enter, every row read and round to the first, Cue volume a step down
-# and back, Up past its first row to Items relative to you and on to
-# Preview item's position cue, played, on up to Preview item appearance
-# cue, played, and on up to Ledge warning
-# distance, a step up and back, Preview ledge warning
+# and back, Up past its first row to Stage sounds, Items relative to you
+# and on to Preview item's position cue, played, on up to Preview item
+# appearance cue, played, and on up to Ledge warning distance, a step up
+# and back, Preview ledge warning
 # played to its end, pressed again and stopped
 # by Left, which goes back to the opening row; Match announcement settings
 # opened by Right, every row read and round, Your damage a step to
@@ -110,6 +110,14 @@ wait "\"Preview item's position cue: Play, button\. Plays a short sample of the 
 key Down
 wait '"Items relative to you, On, Left and right to change\. On, the item cues sound where an item is from you: on your left or right, above or below you; off, where it is on the stage\."$'
 key Down
+wait "\"Positional sound effects, On, Left and right to change\. The game's own sounds of each fighter, its attacks, jumps and landings, come from where that fighter is and grow quieter the further away they are; off, every fighter's sounds play in the middle, as the game made them\.\"$"
+key Down
+wait "\"Sound effects relative to you, On, Left and right to change\. On, a fighter's sounds come from their side of you, your own from the middle; off, everyone's, yours too, from where they are across the stage, as the position cues pan\.\"$"
+key Down
+wait "\"Far sound effects level, slider, 35%\. Left and right to adjust\. How loud a fighter's sounds are at the far distance and beyond; close to you they play at full volume\.\"$"
+key Down
+wait "\"Stage sounds, On, Left and right to change\. The sounds a stage makes of its own, such as Corneria's Arwings, Mute City's cars or Pokemon Stadium's crowd; off mutes them, so the fighters are easier to hear, though a stage hazard then comes without its sound\. Stage echo is the Reverb setting with the volumes instead\.\"$"
+key Down
 wait '"Cue volume, slider, 100%\. '
 
 # Cue volume a step down and back up.
@@ -122,10 +130,13 @@ wait '\[a11y\] accessibility settings: saved cues\.volume = 100$'
 wait '"100%"$'
 ini '^cues\.volume = 100$'
 
-# Up past the submenu's first row wraps to its last, Items relative to you,
-# and one more reaches Preview item's position cue: played, steady pulses a
-# little to your right, then quicker ones as if within reach, to its end.
+# Up past the submenu's first row wraps to its last, Stage sounds, four
+# more reach Items relative to you, and one more Preview item's position
+# cue: played, steady pulses a little to your right, then quicker ones as
+# if within reach, to its end.
 key Up
+wait '"Stage sounds, On, '
+key Up Up Up Up
 wait '"Items relative to you, On, '
 key Up
 wait '"Preview item.s position cue: Play, button\. '
