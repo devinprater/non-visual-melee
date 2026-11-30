@@ -20,7 +20,9 @@ constexpr int kTracksPerBlock = A11Y_MATCH_SLOTS * 2;
  * the engine's steps, so a still fighter's sounds are left alone. */
 constexpr int kRepanStep = 2;
 
-/* The engine's voice pool (AXDriver_804C45A0): no more can play. */
+/* The engine's voice pool (AXDriver_804C45A0): no more can play at once,
+ * so with ended voices let go each tick a live voice never meets this
+ * cap. */
 constexpr std::size_t kMostFollowed = 0x60;
 
 /* A start's volume scaled by its place's gain. */
@@ -93,6 +95,7 @@ void SfxPositions::tick(bool on, const A11yMatchState& match, const A11ySfxSourc
     /* A name or a hint the last tick left unused belongs to no start. */
     m_named.reset();
     m_hint = -1;
+    let_go_of_ended();
     if (!on || !match.running) {
         forget();
         return;
@@ -115,11 +118,10 @@ void SfxPositions::tick(bool on, const A11yMatchState& match, const A11ySfxSourc
             }
         }
     }
-    /* Follow each voice to its fighter. Set only once its place has moved:
-     * the engine's setters check a voice before taking its lock, so each
-     * call races the audio thread ending that voice, and a still fighter's
-     * sounds need none. A voice found ended then is let go; one never moved
-     * waits for follow() to make room. */
+    /* Follow each voice to its fighter, set only once its place has moved:
+     * a still fighter's sounds need no call. A voice that ends between the
+     * check above and its call is found ended by the setter, and let go
+     * too. */
     std::erase_if(m_voices, [&](Followed& v) {
         const std::optional<SfxPlace>& place = m_places[v.source.slot][v.source.index];
         if (!place.has_value() || std::abs(place->pan - v.pan) < kRepanStep) {
@@ -170,11 +172,23 @@ void SfxPositions::started(
 }
 
 void SfxPositions::follow(int voice, SfxSource source, std::uint8_t pan) {
-    /* Full: the oldest has most likely ended. */
+    /* Full, with more voices started since the tick than the engine holds:
+     * those that ended since go first, and only then the oldest, a
+     * backstop a live voice should never reach. */
+    if (m_voices.size() >= kMostFollowed) {
+        let_go_of_ended();
+    }
     if (m_voices.size() >= kMostFollowed) {
         m_voices.erase(m_voices.begin());
     }
     m_voices.push_back(Followed{voice, source, pan});
+}
+
+void SfxPositions::let_go_of_ended() {
+    /* A voice that has ended no longer holds its id in its engine slot, so
+     * the engine's check finds it without a setter call: a voice whose
+     * fighter never moves would otherwise wait for the cap. */
+    std::erase_if(m_voices, [&](const Followed& v) { return !m_engine.live(v.voice); });
 }
 
 void SfxPositions::forget() {

@@ -143,11 +143,14 @@ std::unique_ptr<CueSystem> CueSystem::open(
         system->m_cue_settings->add_shared("positional_sfx", "Positional sound effects");
     ValueGroup stage_group = system->m_cue_settings->add_shared("stage_sounds", "Stage sounds");
     system->m_sfx_values = std::make_unique<SfxValues>(SfxValues::add(sfx_group, stage_group));
-    system->m_stage_sounds = std::make_unique<StageSounds>(
-        [](int voice, std::uint8_t volume) { return a11y_game_sfx_set_volume(voice, volume); });
+    system->m_stage_sounds = std::make_unique<StageSounds>(StageSounds::Engine{
+        [](int voice, std::uint8_t volume) { return a11y_game_sfx_set_volume(voice, volume); },
+        [](int voice) { return a11y_game_sfx_live(voice); },
+    });
     system->m_sfx = std::make_unique<SfxPositions>(SfxPositions::Engine{
         [](int voice, std::uint8_t pan) { return a11y_game_sfx_set_pan(voice, pan); },
         [](int voice, std::uint8_t pan) { sfx_remember_pan(voice, pan); },
+        [](int voice) { return a11y_game_sfx_live(voice); },
     });
     system->m_cue_settings->apply(*system->m_engine);
     return system;

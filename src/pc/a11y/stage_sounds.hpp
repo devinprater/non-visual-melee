@@ -6,10 +6,10 @@
  * pstadium.ssm, lbaudio_ax.c's ssm_files), so the bank a sound id falls in
  * says whose it is. A muted sound plays at volume 0, and is held there
  * each tick, since the stage's own code fades its long sounds in and out.
- * Every stage sound is kept track of, so one already playing when the
- * switch goes off is muted too; switched back on, each muted one still
- * playing gets its volume back. Only the
- * game's sound engine is touched, never the simulation. Game thread only. */
+ * Every stage sound is kept track of until it ends, so one already playing
+ * when the switch goes off is muted too; switched back on, each muted one
+ * still playing gets its volume back. Only the game's sound engine is
+ * touched, never the simulation. Game thread only. */
 #pragma once
 #include <cstdint>
 #include <functional>
@@ -29,11 +29,14 @@ std::string_view stage_bank_name(int bank);
 
 class StageSounds {
 public:
-    /* Sets a voice's volume in the game's engine; false once it has
-     * ended. */
-    using SetVolume = std::function<bool(int voice, std::uint8_t volume)>;
+    /* The game's sound engine, by its own voice ids: set_volume false once
+     * the voice has ended; live whether it still plays, reading only. */
+    struct Engine {
+        std::function<bool(int voice, std::uint8_t volume)> set_volume;
+        std::function<bool(int voice)> live;
+    };
 
-    explicit StageSounds(SetVolume set_volume) : m_set_volume(std::move(set_volume)) {}
+    explicit StageSounds(Engine engine) : m_engine(std::move(engine)) {}
 
     /* A sound's voice has started (pc_a11y_sfx_started), before it first
      * sounds, from the given bank. A stage's sound is kept track of, and
@@ -41,12 +44,15 @@ public:
      * muted. */
     bool started(bool mute, int voice, int bank, std::uint8_t* volume);
 
-    /* Once a tick: with mute, each stage voice held at 0; without, each
-     * muted one given its volume back. A voice found ended is let go. */
+    /* Once a tick: each voice that has ended let go, then with mute each
+     * stage voice held at 0; without, each muted one given its volume
+     * back. */
     void tick(bool mute);
 
     /* The voices held at 0. */
     std::size_t muted() const;
+    /* The stage voices kept track of. */
+    std::size_t tracked() const { return m_voices.size(); }
 
 private:
     struct Tracked {
@@ -55,7 +61,9 @@ private:
         bool muted;
     };
 
-    SetVolume m_set_volume;
+    void let_go_of_ended();
+
+    Engine m_engine;
     std::vector<Tracked> m_voices;
 };
 

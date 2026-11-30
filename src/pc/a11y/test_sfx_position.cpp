@@ -7,8 +7,9 @@
  * from you and across the stage. The driver: a fighter's sound placed as it
  * starts, your own centred at its own volume, other sounds and every sound
  * while off or outside a match left alone, a followed voice panned again as
- * its fighter moves and let go once it has ended, and everything forgotten
- * at a scene. A sound on no fighter's track placed when the fighter hook
+ * its fighter moves and let go at the next tick once it has ended, with no
+ * setter called, a long sound outliving many short ones past the cap, and
+ * everything forgotten at a scene. A sound on no fighter's track placed when the fighter hook
  * names it just before, for that start alone and within the tick. A hit's sound placed
  * by the track its caller asked for, once and within the tick. The pan a
  * sound's own script sets, taken as an offset from a placed voice's place. Supplies its own
@@ -130,15 +131,17 @@ struct Scene {
 };
 
 /* A fake engine: each voice's pan, the place remembered for its script,
- * and the voices that have ended. */
+ * the voices that have ended, and how many times a pan was set. */
 struct Engine {
     std::map<int, std::uint8_t> pans;
     std::map<int, std::uint8_t> remembered;
     std::map<int, bool> ended;
+    int sets = 0;
 
     SfxPositions::Engine calls() {
         return SfxPositions::Engine{
             [this](int voice, std::uint8_t pan) {
+                sets++;
                 if (ended[voice]) {
                     return false;
                 }
@@ -146,6 +149,7 @@ struct Engine {
                 return true;
             },
             [this](int voice, std::uint8_t pan) { remembered[voice] = pan; },
+            [this](int voice) { return !ended[voice]; },
         };
     }
 };
@@ -198,14 +202,23 @@ void test_driver() {
     /* Your own, unmoved from the middle, is not set again. */
     assert(engine.pans.count(2) == 0);
 
-    /* The opponent's voice ends: a still fighter's voice is not set again,
-     * and it is let go once their place moves. */
+    /* The opponent's voice ends: let go at the next tick by the engine's
+     * check, though their place has not moved and no pan is set. */
     engine.ended[1] = true;
+    const int sets = engine.sets;
     sfx.tick(true, scene.match, scene.sources, m);
+    assert(sfx.followed() == 1);
+    assert(engine.sets == sets);
+
+    /* One that ends as its fighter moves: let go before it is set. */
+    volume = 200;
+    sfx.started(8, 0x20, &volume, &pan, &script);
     assert(sfx.followed() == 2);
+    engine.ended[8] = true;
     scene.move(100.0f);
     sfx.tick(true, scene.match, scene.sources, m);
     assert(sfx.followed() == 1);
+    assert(engine.sets == sets);
 
     /* Off: forgotten, and a start is the game's own. */
     sfx.tick(false, scene.match, scene.sources, m);
@@ -357,6 +370,39 @@ void test_script_pan() {
     a11y::sfx_forget_pans();
 }
 
+/* A long sound (a charge) outlives far more short ones than the engine
+ * has voices, and still follows its fighter. */
+void test_long_sound_outlives_the_cap() {
+    Engine engine;
+    SfxPositions sfx(engine.calls());
+    SfxMapping m;
+    Scene scene(100.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    std::uint8_t volume = 200;
+    std::uint8_t pan = 0x80;
+    std::uint8_t script = 0x80;
+    constexpr int kCharge = 1;
+    sfx.started(kCharge, 0x20, &volume, &pan, &script);
+    for (int voice = 2; voice < 2 + 3 * 0x60; voice++) {
+        volume = 200;
+        sfx.started(voice, 0x20, &volume, &pan, &script);
+        sfx.tick(true, scene.match, scene.sources, m);
+        engine.ended[voice] = true;
+    }
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(sfx.followed() == 1);
+    scene.move(-100.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(engine.pans[kCharge] < 0x40);
+
+    /* The cap still holds as a backstop, past the engine's pool of live
+     * voices. */
+    for (int voice = 1000; voice < 1000 + 0x61; voice++) {
+        sfx.started(voice, 0x20, &volume, &pan, &script);
+    }
+    assert(sfx.followed() == 0x60);
+}
+
 void test_stage_mode_pans_your_own() {
     Engine engine;
     SfxPositions sfx(engine.calls());
@@ -386,6 +432,7 @@ int main() {
     test_named_starts();
     test_track_hint();
     test_script_pan();
+    test_long_sound_outlives_the_cap();
     test_stage_mode_pans_your_own();
     std::cout << "sfx_position: all tests passed\n";
     return 0;

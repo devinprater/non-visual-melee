@@ -80,20 +80,22 @@ class SfxPositions {
 public:
     /* The game's sound engine, by its own voice ids: set_pan false once
      * the voice has ended; remember tells the engine's script hook where a
-     * voice is placed (sfx_script_pan.hpp). */
+     * voice is placed (sfx_script_pan.hpp); live whether the voice still
+     * plays, reading only. */
     struct Engine {
         std::function<bool(int voice, std::uint8_t pan)> set_pan;
         std::function<void(int voice, std::uint8_t pan)> remember;
+        std::function<bool(int voice)> live;
     };
 
     explicit SfxPositions(Engine engine) : m_engine(std::move(engine)) {}
 
     /* Once a tick, after the cues' snapshot: on is the setting with
-     * Accessibility let through. Places every present fighter's sounds
-     * from you, and pans each followed voice to its fighter's place where
-     * that has moved. Outside a match, or off, every place is forgotten and
-     * the voices are left to the game, so sounds start as the game made
-     * them. */
+     * Accessibility let through. Lets go of each followed voice that has
+     * ended, places every present fighter's sounds from you, and pans each
+     * followed voice to its fighter's place where that has moved. Outside
+     * a match, or off, every place is forgotten and the voices are left to
+     * the game, so sounds start as the game made them. */
     void tick(bool on, const A11yMatchState& match, const A11ySfxSources& sources,
         const SfxMapping& mapping);
 
@@ -142,6 +144,7 @@ private:
     };
 
     void follow(int voice, SfxSource source, std::uint8_t pan);
+    void let_go_of_ended();
 
     Engine m_engine;
     /* fighter_next's fighter, until the next start. */

@@ -1711,6 +1711,20 @@ bool a11y_game_sfx_set_volume(int voice, uint8_t volume) {
     return HSD_AudioSFXSetVolumeEx(voice, volume);
 }
 
+/* The engine's own test, as its setters make it (axdriver.c): the slot
+ * still holds the id and its state is set. It reads without the engine's
+ * lock, as the setters' first check does: the audio thread ends a voice by
+ * clearing its state in one store and never brings it back, and only the
+ * game thread gives a slot a new id, so a voice read as ended has ended,
+ * and one read as live and ending just after is caught at the next tick or
+ * by a setter. Not HSD_AudioSFXCheck: during a netplay session it tells the
+ * simulation every voice has finished. */
+bool HSD_a11y_AudioSFXLive(s32 vid);
+
+bool a11y_game_sfx_live(int voice) {
+    return HSD_a11y_AudioSFXLive(voice);
+}
+
 /* The game's own lookup, over its table of each bank's first and last id;
  * reads only. */
 int a11y_game_sfx_bank(int sound) {

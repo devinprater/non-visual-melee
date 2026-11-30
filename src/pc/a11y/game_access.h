@@ -1259,6 +1259,9 @@ void a11y_game_sfx_sources(A11ySfxSources* out);
 bool a11y_game_sfx_set_pan(int voice, uint8_t pan);
 /* Its volume likewise, in the engine's units (0 to 0xFF). */
 bool a11y_game_sfx_set_volume(int voice, uint8_t volume);
+/* Whether the voice still plays: false once it has ended or its slot holds
+ * another sound. Reads only. */
+bool a11y_game_sfx_live(int voice);
 
 /* The sound bank a sound id is from, by its index in the game's bank list
  * (lbaudio_ax.c's ssm_files: 0 main.ssm, 35 corneria.ssm), 55 for none. */
