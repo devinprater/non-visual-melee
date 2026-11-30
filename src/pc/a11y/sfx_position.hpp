@@ -8,9 +8,8 @@
  * centred when placed from you and from where you stand when placed across
  * the stage. While you are out, with no you to hear from, every fighter's
  * sounds are placed across the stage at their own volume. Only the game's
- * sound engine is touched, never the
- * simulation: a voice's volume and pan as it starts and while it plays.
- * Game thread only. */
+ * sound engine is touched, never the simulation: a voice's volume and pan
+ * as it starts and while it plays. Game thread only. */
 #pragma once
 #include "game_access.h"
 #include <cstdint>

@@ -783,7 +783,6 @@ static inline bool AXDriverVoiceHeld(const HSD_SM* v, s32 vid)
 {
     return v->unk == vid && (v->flags & SMSTATE_MASK);
 }
-bool HSD_a11y_AudioSFXLive(s32 vid) { return vid >= 0 && (vid & 0x7F) < 0x60 && AXDriverVoiceHeld(&AXDriver_804C45A0[vid & 0x7F], vid); } /* a11y: whether a voice still plays, for the fork's reader (game_access.c) */
 #endif
 
 bool HSD_AudioSFXSetPan(int vid, u8 pan)
@@ -1044,6 +1043,8 @@ bool HSD_AudioSFXCheck(int vid)
 #endif
     return HSD_AudioSFXCheck_ask(vid);
 }
+
+bool HSD_a11y_AudioSFXLive(s32 vid) { return vid >= 0 && (vid & 0x7F) < 0x60 && AXDriver_804C45A0[vid & 0x7F].unk == vid && (AXDriver_804C45A0[vid & 0x7F].flags & SMSTATE_MASK); } /* a11y: whether a voice still plays, for the fork's reader (game_access.c) */
 
 static void fn_8038DA5C(s32 result, DVDFileInfo* fileInfo)
 {

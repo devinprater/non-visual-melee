@@ -138,11 +138,11 @@ hits they take come from their side of you, and grow quieter the further
 away they are, so you can hear where the action is. A long sound, such as
 a charge, moves with its fighter and grows louder or quieter as the
 fighter comes near or goes far. Your own fighter's sounds play at full
-volume, in the middle when sounds are placed from
-you, or from where you stand when they are placed across the stage.
-While you are knocked out or waiting to come back, every fighter's
-sounds come from where they are on the stage, at full volume. In
-the accessibility settings, under Cue settings, Positional sound effects
+volume, in the middle when sounds are placed from you, or from where you
+stand when they are placed across the stage. While you are knocked out or
+waiting to come back, every fighter's sounds come from where they are on
+the stage, at full volume. In the accessibility settings, under Cue
+settings, Positional sound effects
 switches it off, Sound effects relative to you chooses whether sounds are
 placed from you or across the stage, and Far sound effects level sets how
 quiet far sounds get.

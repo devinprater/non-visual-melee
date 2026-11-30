@@ -18,7 +18,9 @@ What changed in each release of Non-Visual Melee, newest first.
   jumps, landings and hits, now come from where that fighter is and grow
   quieter with distance, instead of always playing in the middle. Your own
   fighter's sounds play in the middle, or from where you stand with Sound
-  effects relative to you off. In Cue settings you can switch it off,
+  effects relative to you off. A long sound, such as a charge, moves with
+  its fighter, and while you are knocked out every fighter's sounds come
+  from where they are on the stage. In Cue settings you can switch it off,
   choose how sounds are placed and set how quiet far ones get.
 - **Stage sounds switch.** Mutes the sounds a stage makes of its own, such
   as Corneria's Arwings or Mute City's cars, so the fighters are easier to
@@ -29,9 +31,8 @@ What changed in each release of Non-Visual Melee, newest first.
 - **Character select after a match.** "Ready to fight" no longer cuts off the
   screen's opening when you come back to it with your character still
   chosen.
-- **A rare crash as a sound ended.** The game could stop with an
-  assertion when it changed a sound's pan or volume at the moment that
-  sound ended.
+- **A rare crash as a sound ended.** The game could stop when it changed
+  a sound's pan or volume at the moment that sound ended.
 
 ## 0.1.0 (2026-11-24)
 
