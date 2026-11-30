@@ -1700,8 +1700,9 @@ void a11y_game_sfx_sources(A11ySfxSources* out) {
 
 /* The engine's own call, below the netplay handles: the voice id is the
  * engine's, so the handle layer passes it through and nothing is counted
- * in a frame's call order. It checks the id against the voice still
- * holding it and takes the sound engine's lock. */
+ * in a frame's call order. Under the sound engine's lock it checks the
+ * id against the voice still holding it, and answers false once it has
+ * ended. */
 bool a11y_game_sfx_set_pan(int voice, uint8_t pan) {
     return HSD_AudioSFXSetPan(voice, pan);
 }

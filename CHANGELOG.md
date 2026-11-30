@@ -29,6 +29,9 @@ What changed in each release of Non-Visual Melee, newest first.
 - **Character select after a match.** "Ready to fight" no longer cuts off the
   screen's opening when you come back to it with your character still
   chosen.
+- **A rare crash as a sound ended.** The game could stop with an
+  assertion when it changed a sound's pan or volume at the moment that
+  sound ended.
 
 ## 0.1.0 (2026-11-24)
 
