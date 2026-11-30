@@ -773,11 +773,12 @@ int HSD_AudioSFXStartParam(int sound_id, u8 volume, u8 pan, int track,
 /* The setters below check that the voice still holds its id and is live
  * before they take the engine's lock, as the original does. On PC the audio
  * thread runs the engine under that same lock (render_frame in pc/audio.c),
- * so it can end the voice, or give its slot to a new sound, between the
- * check and the lock: a setter then asserted that a voice with no synth
- * voice was still active, and the assert stops the game, or it changed
- * another sound. So each checks again under the lock, and answers false for
- * a voice no longer the one asked for, as for one gone before the lock. */
+ * so it can end the voice between the check and the lock: a setter then
+ * asserted that a voice with no synth voice was still active, and the
+ * assert stops the game, or it changed the ended voice's synth voice, which
+ * may already play another sound. So each checks again under the lock, and
+ * answers false for a voice no longer the one asked for, as for one gone
+ * before the lock. */
 static inline bool AXDriverVoiceHeld(const HSD_SM* v, s32 vid)
 {
     return v->unk == vid && (v->flags & SMSTATE_MASK);
