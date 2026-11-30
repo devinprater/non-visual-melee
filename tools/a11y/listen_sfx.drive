@@ -13,8 +13,10 @@
 # are all there is to hear. Pichu stands with the CPU off to the right,
 # runs up to it, then dashes past it, a tap that slides on to a stop near
 # the right edge (only a slide stops at the floor's end), so the CPU is on
-# the left. Last, with Sound effects relative to you off, Pichu's charged
-# Skull Bash flies it from there to the middle, its sounds following.
+# the left. Then, with Sound effects relative to you off, Pichu's charged
+# Skull Bash flies it from there to the middle, its sounds following. Last,
+# placed from you again, Pichu smashes the CPU at about 100 damage, and the
+# hit's crackle quietens as the CPU flies off.
 
 # Title screen to the main menu (tools/a11y/main_menu.drive). The settings
 # file is written as the game starts.
@@ -112,5 +114,46 @@ sleep 1
 press Left+B 1500
 wait 'sfx placed: track 0x[0-9A-F]+ slot 0 pan (1[3-9]\d|2\d\d) volume \d+ gain 1\.00' 5
 sleep 4
+
+# A long sound whose fighter goes far and comes back, its volume following
+# the distance from you: Sound effects relative to you on again, then the
+# menu's Reset, which puts both fighters back where the match began, the CPU
+# back to Stand and its damage to 0, and leaves the menu open, so the
+# damage is held up to about 100 after it. Pichu runs up to the CPU and smashes
+# it (the stick and A together). The hit's crackle on the CPU lasts about a
+# second and is followed as the CPU flies off, its volume falling to the
+# far level; the CPU's sounds as it comes back rise again. The wait is the
+# hit: a sound on the CPU's track for the hits it takes.
+say "Last, a long sound whose fighter goes far and comes back. Sound effects are placed from you again, and the computer player stands still with its damage at about 100 percent. Pichu runs up to it and smashes it. The crackle of the hit lasts about a second: it should fade as the computer player flies away, and its sounds should grow louder again as it comes back to the stage."
+set positional_sfx.relative on
+press Start until '"Training menu\. ' 20 1
+sleep 1
+press Down
+wait ': "CP Damage: '
+sleep 0.3
+press Down
+wait ': "Camera: '
+sleep 0.3
+press Down
+wait ': "Reset"$'
+sleep 0.3
+press A
+sleep 1
+press Up
+wait ': "Camera: '
+sleep 0.3
+press Up
+wait ': "CP Damage: 0"$'
+sleep 0.3
+press Right 6000
+wait 'pad: btn 0000 stick 0,0 '
+wait ': "(1\d\d|9\d)"$'
+sleep 0.5
+press Start
+sleep 1
+press Right 1000
+sleep 1.5
+press Right+A until 'sfx placed: track 0x80 slot 1 ' 4 1.5
+sleep 6
 
 say "End of the test."

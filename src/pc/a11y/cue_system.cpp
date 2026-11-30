@@ -149,6 +149,7 @@ std::unique_ptr<CueSystem> CueSystem::open(
     });
     system->m_sfx = std::make_unique<SfxPositions>(SfxPositions::Engine{
         [](int voice, std::uint8_t pan) { return a11y_game_sfx_set_pan(voice, pan); },
+        [](int voice, std::uint8_t volume) { return a11y_game_sfx_set_volume(voice, volume); },
         [](int voice, std::uint8_t pan) { sfx_remember_pan(voice, pan); },
         [](int voice) { return a11y_game_sfx_live(voice); },
     });
@@ -270,12 +271,8 @@ int CueSystem::sound_object_pan(int slot, bool sub, int pan) {
     return at.has_value() ? at->pan / 2 : pan;
 }
 
-int CueSystem::sound_object_volume(int slot, bool sub, int volume) {
-    const std::optional<SfxPlace> at = m_sfx->place(SfxSource{slot, sub ? 1 : 0});
-    if (!at.has_value()) {
-        return volume;
-    }
-    return static_cast<int>(std::lround(static_cast<float>(volume) * at->gain));
+int CueSystem::sfx_volume(int voice, int volume) {
+    return m_sfx->game_volume(voice, volume);
 }
 
 void CueSystem::sfx_track_hint(int track) {

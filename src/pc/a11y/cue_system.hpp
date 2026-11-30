@@ -85,11 +85,14 @@ public:
     void fighter_sfx(int slot, bool sub);
     /* A hit's sound is about to start (pc_a11y_sfx_track_hint). */
     void sfx_track_hint(int track);
-    /* A fighter's sound object's pan and volume, in the game's units (pan
-     * 0 to 127, 64 the centre; volume 0 to 127), placed where its fighter
-     * is, or the game's own (pc_a11y_sound_object_pan). */
+    /* A fighter's sound object's pan, in the game's units (0 to 127, 64
+     * the centre), placed where its fighter is, or the game's own
+     * (pc_a11y_sound_object_pan). */
     int sound_object_pan(int slot, bool sub, int pan);
-    int sound_object_volume(int slot, bool sub, int volume);
+    /* The game sets a voice's volume (pc_a11y_sfx_volume): the volume to
+     * set, a followed fighter voice's scaled by its gain now
+     * (SfxPositions::game_volume). */
+    int sfx_volume(int voice, int volume);
 
     /* A cue's preview (MatchCues::preview, docs/a11y/cues.md, "Preview"):
      * about two seconds of the cue with this id, the id add_cue took

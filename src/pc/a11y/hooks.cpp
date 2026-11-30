@@ -762,13 +762,13 @@ extern "C" void pc_a11y_sound_object_starting(struct HSD_GObj* owner) {
     s_cue_system->fighter_sfx(slot, sub);
 }
 
-extern "C" int pc_a11y_sound_object_volume(struct HSD_GObj* owner, int volume) {
-    int slot = 0;
-    bool sub = false;
-    if (s_cue_system == nullptr || !a11y_game_sound_owner(owner, &slot, &sub)) {
+extern "C" int pc_a11y_sfx_volume(int voice, int volume) {
+    /* Not gated on a re-run: it only picks a value, and a re-run's fade
+     * is the game's own again. */
+    if (s_cue_system == nullptr) {
         return volume;
     }
-    return s_cue_system->sound_object_volume(slot, sub, volume);
+    return s_cue_system->sfx_volume(voice, volume);
 }
 
 extern "C" void pc_a11y_sfx_track_hint(int track) {

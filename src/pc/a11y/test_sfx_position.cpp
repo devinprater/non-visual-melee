@@ -14,7 +14,10 @@
  * by the track its caller asked for, once and within the tick. The pan a
  * sound's own script sets, taken as an offset from a placed voice's place, and a
  * later layer's start after the fighter has moved, for a placed voice and
- * one never placed. Supplies its own pc_log_line. */
+ * one never placed. A followed voice's volume following its fighter's
+ * distance, the game's own fades on it kept and scaled, and the fork's own
+ * volume calls passing the engine's hook unscaled. Supplies its own
+ * pc_log_line. */
 #include "sfx_position.hpp"
 #include "sfx_script_pan.hpp"
 #include "test_match_snapshot.hpp"
@@ -132,13 +135,18 @@ struct Scene {
     void move(float x) { sources.fighters[1][0] = A11ySfxFighter{true, x, 0.0f}; }
 };
 
-/* A fake engine: each voice's pan, the place remembered for its script,
- * the voices that have ended, and how many times a pan was set. */
+/* A fake engine: each voice's pan and volume, the place remembered for
+ * its script, the voices that have ended, and how many times a pan or a
+ * volume was set. As the real one does (HSD_AudioSFXSetVolumeEx), a volume
+ * set passes the fork's hook, SfxPositions::game_volume, once hooked. */
 struct Engine {
     std::map<int, std::uint8_t> pans;
+    std::map<int, std::uint8_t> volumes;
     std::map<int, std::uint8_t> remembered;
     std::map<int, bool> ended;
+    SfxPositions* hooked = nullptr;
     int sets = 0;
+    int volume_sets = 0;
 
     SfxPositions::Engine calls() {
         return SfxPositions::Engine{
@@ -150,9 +158,21 @@ struct Engine {
                 pans[voice] = pan;
                 return true;
             },
+            [this](int voice, std::uint8_t volume) { return set_volume(voice, volume); },
             [this](int voice, std::uint8_t pan) { remembered[voice] = pan; },
             [this](int voice) { return !ended[voice]; },
         };
+    }
+
+    /* Whoever sets it, the game or the fork. */
+    bool set_volume(int voice, std::uint8_t volume) {
+        volume_sets++;
+        if (ended[voice]) {
+            return false;
+        }
+        volumes[voice] = static_cast<std::uint8_t>(
+            hooked != nullptr ? hooked->game_volume(voice, volume) : volume);
+        return true;
     }
 };
 
@@ -383,6 +403,7 @@ void test_later_layers() {
             engine.pans[voice] = pan;
             return true;
         },
+        [](int, std::uint8_t) { return true; },
         [&engine](int voice, std::uint8_t pan) {
             engine.remembered[voice] = pan;
             a11y::sfx_remember_pan(voice, pan);
@@ -432,6 +453,101 @@ void test_later_layers() {
     sfx.tick(false, scene.match, scene.sources, m);
     assert(a11y::sfx_script_pan(kLong, script) == 0x80 - 6);
     a11y::sfx_forget_pans();
+}
+
+/* A long sound's volume follows its fighter's distance, as its pan does:
+ * the voice's own volume, the game's as it started and as the game later
+ * sets it, scaled by the gain now. The game's own fade on it goes through
+ * the engine's hook (game_volume) and is kept, scaled; the fork's own set
+ * passes the hook as it is. */
+void test_volume_follows() {
+    Engine engine;
+    SfxPositions sfx(engine.calls());
+    engine.hooked = &sfx;
+    SfxMapping m;
+    m.near_distance = 10.0f;
+    m.far_distance = 110.0f;
+    m.far_level = 0.25f;
+    /* Midway, 60 to your right: half the volume. */
+    Scene scene(60.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+
+    constexpr int kLong = 50;
+    std::uint8_t volume = 200;
+    std::uint8_t pan = 0x80;
+    sfx.started(kLong, 0x20, &volume, &pan);
+    assert(volume == 100);
+    /* Your own, which stays at its own volume. */
+    constexpr int kYours = 51;
+    std::uint8_t your_volume = 180;
+    sfx.started(kYours, 0x1E, &your_volume, &pan);
+    assert(your_volume == 180);
+
+    /* The opponent comes near: the voice plays at its own volume. */
+    scene.move(5.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(engine.volumes[kLong] == 200);
+    /* And goes far: down to the far level. */
+    scene.move(-300.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(engine.volumes[kLong] == 50);
+    /* Your own voice is never set. */
+    assert(engine.volumes.count(kYours) == 0);
+
+    /* Still, or a step too small to hear: no call. */
+    int sets = engine.volume_sets;
+    sfx.tick(true, scene.match, scene.sources, m);
+    scene.move(-301.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(engine.volume_sets == sets);
+
+    /* The game fades the sound to 120: heard, scaled by the far level. */
+    engine.set_volume(kLong, 120);
+    assert(engine.volumes[kLong] == 30);
+    /* The opponent comes back near: the fade's volume, not the start's. */
+    scene.move(0.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(engine.volumes[kLong] == 120);
+    /* Faded out: silent wherever the opponent goes. */
+    engine.set_volume(kLong, 0);
+    assert(engine.volumes[kLong] == 0);
+    sets = engine.volume_sets;
+    scene.move(60.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(engine.volumes[kLong] == 0);
+    assert(engine.volume_sets == sets);
+
+    /* The game's volume on your own voice and on a voice never followed (a
+     * stage's) is the game's. */
+    engine.set_volume(kYours, 90);
+    assert(engine.volumes[kYours] == 90);
+    constexpr int kStage = 52;
+    volume = 200;
+    sfx.started(kStage, 0x19, &volume, &pan);
+    engine.set_volume(kStage, 77);
+    assert(engine.volumes[kStage] == 77);
+
+    /* The game sets it back to 200 midway: half of it. Then it ends, and
+     * is let go with no call as the opponent moves. */
+    engine.set_volume(kLong, 200);
+    assert(engine.volumes[kLong] == 100);
+    const std::size_t followed = sfx.followed();
+    engine.ended[kLong] = true;
+    sets = engine.volume_sets;
+    scene.move(5.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    assert(sfx.followed() == followed - 1);
+    assert(engine.volume_sets == sets);
+
+    /* Off: forgotten, and the game's volume passes as it is. */
+    scene.move(60.0f);
+    sfx.tick(true, scene.match, scene.sources, m);
+    volume = 200;
+    sfx.started(53, 0x20, &volume, &pan);
+    assert(volume == 100);
+    sfx.tick(false, scene.match, scene.sources, m);
+    engine.set_volume(53, 200);
+    assert(engine.volumes[53] == 200);
 }
 
 /* A long sound (a charge) outlives far more short ones than the engine
@@ -495,6 +611,7 @@ int main() {
     test_track_hint();
     test_script_pan();
     test_later_layers();
+    test_volume_follows();
     test_long_sound_outlives_the_cap();
     test_stage_mode_pans_your_own();
     std::cout << "sfx_position: all tests passed\n";

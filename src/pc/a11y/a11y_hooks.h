@@ -254,16 +254,29 @@ void pc_a11y_sound_object_starting(struct HSD_GObj* owner);
  * start, if it comes before the next tick, is placed as if on that track. */
 void pc_a11y_sfx_track_hint(int track);
 
-/* A sound object's pan and volume as they go to the engine each frame
- * (lbaudio_ax.c, the objects lbAudioAx_800263E8 makes), so a value placed
- * at the start would be overwritten. owner is the
- * object's owner, a fighter, an item or none. The game's own pan (0 left,
- * 64 centre, 127 right) and volume (0 to 127) are returned, or, for a
+/* A sound object's pan as it goes to the engine each frame (lbaudio_ax.c,
+ * the objects lbAudioAx_800263E8 makes), so a pan placed at the start would
+ * be overwritten. owner is the object's owner, a fighter, an item or none.
+ * The game's own pan (0 left, 64 centre, 127 right) is returned, or, for a
  * fighter's object with positional sound effects on, its fighter's place.
- * They change nothing the game keeps. Reached in a rollback's re-run too,
- * where the last tick's places stand. */
+ * It changes nothing the game keeps. Reached in a rollback's re-run too,
+ * where the last tick's places stand. Its volume, set each frame too, goes
+ * through pc_a11y_sfx_volume. */
 int pc_a11y_sound_object_pan(struct HSD_GObj* owner, int pan);
-int pc_a11y_sound_object_volume(struct HSD_GObj* owner, int volume);
+
+/* The game sets a sound's volume (HSD_AudioSFXSetVolumeEx in
+ * src/sysdolphin/baselib/axdriver.c: a fade, or a sound object's volume
+ * each frame), on the game thread, under the engine's lock, once the voice
+ * is found to be the one asked for: voice is the engine's id, never a
+ * netplay handle, volume the game's (0 to 255). The volume to set is
+ * returned: the game's, or for a voice positional sound effects follow,
+ * the game's scaled by its fighter's gain now, the game's kept as the
+ * voice's own, from which the following sets its volume as its fighter
+ * comes and goes (docs/a11y/cues.md). The fork's own volume calls pass
+ * through as they are. Answers from the fork's own state, calling nothing
+ * in the engine. Reached in a rollback's re-run too, as the game sets the
+ * same volumes again. */
+int pc_a11y_sfx_volume(int voice, int volume);
 
 /* Port 1's virtual pad is about to be published (publish_locked in
  * src/pc/keyboard.c, once per video frame, after the keyboard, the key

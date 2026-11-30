@@ -20,6 +20,10 @@ constexpr int kTracksPerBlock = A11Y_MATCH_SLOTS * 2;
  * the engine's steps, so a still fighter's sounds are left alone. */
 constexpr int kRepanStep = 2;
 
+/* Its volume is set again once the volume its gain gives has moved this
+ * far in the engine's steps (0 to 255). */
+constexpr int kRevolumeStep = 2;
+
 /* The engine's voice pool (AXDriver_804C45A0): no more can play at once,
  * so with ended voices let go each tick a live voice never meets this
  * cap. */
@@ -118,19 +122,50 @@ void SfxPositions::tick(bool on, const A11yMatchState& match, const A11ySfxSourc
             }
         }
     }
-    /* Follow each voice to its fighter, set only once its place has moved:
-     * a still fighter's sounds need no call. A voice that ends between the
-     * check above and its call is found ended by the setter, and let go
-     * too. */
+    /* Follow each voice to its fighter, its pan and its volume each set
+     * only once it has moved: a still fighter's sounds need no call. A
+     * voice that ends between the check above and its call is found ended
+     * by the setter, and let go too. */
     std::erase_if(m_voices, [&](Followed& v) {
         const std::optional<SfxPlace>& place = m_places[v.source.slot][v.source.index];
-        if (!place.has_value() || std::abs(place->pan - v.pan) < kRepanStep) {
+        if (!place.has_value()) {
             return false;
         }
-        v.pan = place->pan;
-        m_engine.remember(v.voice, v.pan);
-        return !m_engine.set_pan(v.voice, v.pan);
+        if (std::abs(place->pan - v.pan) >= kRepanStep) {
+            v.pan = place->pan;
+            m_engine.remember(v.voice, v.pan);
+            if (!m_engine.set_pan(v.voice, v.pan)) {
+                return true;
+            }
+        }
+        /* From the voice's own volume, the game's latest, so a fade the
+         * game made is kept as the fighter comes and goes. */
+        v.gain = place->gain;
+        const std::uint8_t volume = scaled(v.own, v.gain);
+        if (std::abs(volume - v.volume) < kRevolumeStep) {
+            return false;
+        }
+        v.volume = volume;
+        m_setting_volume = true;
+        const bool live = m_engine.set_volume(v.voice, volume);
+        m_setting_volume = false;
+        return !live;
     });
+}
+
+int SfxPositions::game_volume(int voice, int volume) {
+    /* The tick's own set, already scaled, with m_voices mid-pass. */
+    if (m_setting_volume) {
+        return volume;
+    }
+    for (Followed& v : m_voices) {
+        if (v.voice == voice) {
+            v.own = static_cast<std::uint8_t>(std::clamp(volume, 0, 255));
+            v.volume = scaled(v.own, v.gain);
+            return v.volume;
+        }
+    }
+    return volume;
 }
 
 void SfxPositions::skip_start() {
@@ -159,7 +194,8 @@ void SfxPositions::started(int voice, int track, std::uint8_t* volume, std::uint
     if (!at.has_value()) {
         return;
     }
-    *volume = scaled(*volume, at->gain);
+    const std::uint8_t own = *volume;
+    *volume = scaled(own, at->gain);
     /* The pan the first layer takes. Each later layer takes the script's
      * own pan, which the engine moves by the remembered place as it starts
      * the layer (sfx_script_pan.hpp), so every layer of the sound starts
@@ -167,10 +203,10 @@ void SfxPositions::started(int voice, int track, std::uint8_t* volume, std::uint
     *pan = at->pan;
     m_engine.remember(voice, at->pan);
     log_placed(track, *source, *volume, *at);
-    follow(voice, *source, at->pan);
+    follow(Followed{voice, *source, at->pan, own, at->gain, *volume});
 }
 
-void SfxPositions::follow(int voice, SfxSource source, std::uint8_t pan) {
+void SfxPositions::follow(const Followed& followed) {
     /* Full, with more voices started since the tick than the engine holds:
      * those that ended since go first, and only then the oldest, a
      * backstop a live voice should never reach. */
@@ -180,7 +216,7 @@ void SfxPositions::follow(int voice, SfxSource source, std::uint8_t pan) {
     if (m_voices.size() >= kMostFollowed) {
         m_voices.erase(m_voices.begin());
     }
-    m_voices.push_back(Followed{voice, source, pan});
+    m_voices.push_back(followed);
 }
 
 void SfxPositions::let_go_of_ended() {

@@ -850,6 +850,7 @@ bool HSD_AudioSFXSetVolumeEx(s32 vid, u8 volume)
         return false;
     }
 #endif
+    volume = pc_a11y_sfx_volume(vid, volume);
     voice_id = v->vID;
     if (voice_id != -1) {
         HSD_SynthSFXSetVolumeFade(voice_id, CLAMP(0, volume, 0xFF), 1);

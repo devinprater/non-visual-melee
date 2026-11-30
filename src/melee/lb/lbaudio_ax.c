@@ -1766,7 +1766,7 @@ static void fn_800262A0(HSD_GObj* gobj)
 
     if (ud->voice_id != -1) {
         lbAudioAx_80024B1C(ud->voice_id, pc_a11y_sound_object_pan(ud->owner, ud->pan));
-        lbAudioAx_80024B58(ud->voice_id, pc_a11y_sound_object_volume(ud->owner, ud->vol));
+        lbAudioAx_80024B58(ud->voice_id, ud->vol);
     }
 
     if (ud->current_frame != -1 && ud->end_frame != -1 &&
