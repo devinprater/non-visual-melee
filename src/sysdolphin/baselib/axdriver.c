@@ -770,6 +770,21 @@ int HSD_AudioSFXStartParam(int sound_id, u8 volume, u8 pan, int track,
     return v->unk;
 }
 
+#ifdef TARGET_PC
+/* The setters below check that the voice still holds its id and is live
+ * before they take the engine's lock, as the original does. On PC the audio
+ * thread runs the engine under that same lock (render_frame in pc/audio.c),
+ * so it can end the voice, or give its slot to a new sound, between the
+ * check and the lock: a setter then asserted that a voice with no synth
+ * voice was still active, and the assert stops the game, or it changed
+ * another sound. So each checks again under the lock, and answers false for
+ * a voice no longer the one asked for, as for one gone before the lock. */
+static inline bool AXDriverVoiceHeld(const HSD_SM* v, s32 vid)
+{
+    return v->unk == vid && (v->flags & SMSTATE_MASK);
+}
+#endif
+
 bool HSD_AudioSFXSetPan(int vid, u8 pan)
 {
     int idx;
@@ -791,6 +806,12 @@ bool HSD_AudioSFXSetPan(int vid, u8 pan)
         return false;
     }
     enabled = OSDisableInterrupts();
+#ifdef TARGET_PC
+    if (!AXDriverVoiceHeld(v, vid)) {
+        OSRestoreInterrupts(enabled);
+        return false;
+    }
+#endif
     if (v->vID != -1) {
         HSD_SynthSFXSetPan(v->vID, MIN(pan, 0xFF));
     } else {
@@ -823,6 +844,12 @@ bool HSD_AudioSFXSetVolumeEx(s32 vid, u8 volume)
         return false;
     }
     enabled = OSDisableInterrupts();
+#ifdef TARGET_PC
+    if (!AXDriverVoiceHeld(v, vid)) {
+        OSRestoreInterrupts(enabled);
+        return false;
+    }
+#endif
     voice_id = v->vID;
     if (voice_id != -1) {
         HSD_SynthSFXSetVolumeFade(voice_id, CLAMP(0, volume, 0xFF), 1);
@@ -857,6 +884,12 @@ bool HSD_AudioSFXSetPitchFid(s32 vid, s16 pitch)
     }
     clamped = CLAMP(-0x2A30, pitch, 0x960);
     enabled = OSDisableInterrupts();
+#ifdef TARGET_PC
+    if (!AXDriverVoiceHeld(v, vid)) {
+        OSRestoreInterrupts(enabled);
+        return false;
+    }
+#endif
     v->fadetime = clamped;
     v->flags |= 0x40;
     OSRestoreInterrupts(enabled);
@@ -899,6 +932,12 @@ bool HSD_AudioSFXSetMix(s32 vid, s32 aux_bus, u8 send_level)
     }
     clamped = CLAMP(0, send_level, 0xFF);
     enabled = OSDisableInterrupts();
+#ifdef TARGET_PC
+    if (!AXDriverVoiceHeld(v, vid)) {
+        OSRestoreInterrupts(enabled);
+        return false;
+    }
+#endif
     if (v->vID != -1) {
         v->x24[aux_bus] = clamped;
         left_vol = (f32) (v->x26 * v->x24[0]) / 65535.0F;
@@ -1398,6 +1437,12 @@ static bool PStreamPauseCh(int vid)
         return false;
     }
     enabled = OSDisableInterrupts();
+#ifdef TARGET_PC
+    if (!AXDriverVoiceHeld(v, vid)) {
+        OSRestoreInterrupts(enabled);
+        return false;
+    }
+#endif
     if (v->vID != -1) {
         HSD_SynthSFXPause(v->vID);
     } else {
@@ -1444,6 +1489,12 @@ static bool PStreamResumeCh(int vid)
         return false;
     }
     enabled = OSDisableInterrupts();
+#ifdef TARGET_PC
+    if (!AXDriverVoiceHeld(v, vid)) {
+        OSRestoreInterrupts(enabled);
+        return false;
+    }
+#endif
     if (v->vID != -1) {
         HSD_SynthSFXResume(v->vID);
     } else {
