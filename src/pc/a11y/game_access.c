@@ -1497,7 +1497,7 @@ enum {
     A11Y_HOME_RUN_FINAL = 1,       /* b32 */
     A11Y_HOME_RUN_NO_DISTANCE = 2, /* b10 */
     A11Y_HOME_RUN_NEW_RECORD = 4,  /* lbl_804D65D4, the new-record decision */
-    A11Y_HOME_RUN_OVER = 8,        /* b76: time-up or Sandbag's landing */
+    A11Y_HOME_RUN_OVER = 8,        /* b76, the primer's Watching: time-up or Sandbag's landing */
 };
 
 void a11y_game_match_state(
