@@ -54,3 +54,7 @@ The maintainer approved the review's three CLAUDE.md points, now applied: the pa
 ### 2026-12-01, the cues' pan on the Home-Run stage (agent)
 
 Heard in the play test: every cue placed on the stage, your position cue always, sounded from the left. The stage stretches its right camera side and right blast zone out to where Sandbag lands (about 41,000 units, the platform from -45 to 51), so either pan frame put the whole platform hard left. Fixed: on this stage `stage_pan` mirrors the camera box's left side about the stage's origin, whatever Position cues follow the camera says, so the platform's ends sound about halfway to each side and Sandbag in flight on the right (`docs/a11y/cues.md`, "Drivers"). Listen again: walking between the bat and Sandbag should move your position cue across the middle.
+
+### 2026-12-01, the distance pace (agent)
+
+Heard in the play test: the distance announcements came too often at the old default; 1.5 s between them suited the maintainer, set in their `a11y.ini`. That is now `match_announcements.home_run_distance_pace`'s default (`match_announcement_settings.cpp`, with `MatchAnnouncementValues`' own default to match).

@@ -95,7 +95,7 @@ MatchAnnouncementSettings::MatchAnnouncementSettings(ValueModel& model)
       m_distance_pace(group(model).add_number(
           NumberSpec{"home_run_distance_pace", "Home-Run Contest distance pace",
               "The least time between two of the Home-Run Contest's distance announcements.", "s",
-              1.0f, 0.2f, 5.0f, 0.1f})) {}
+              1.5f, 0.2f, 5.0f, 0.1f})) {}
 
 MatchAnnouncementValues MatchAnnouncementSettings::values() const {
     MatchAnnouncementValues values;

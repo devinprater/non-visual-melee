@@ -91,7 +91,7 @@ struct MatchAnnouncementValues {
      * tuning value. */
     bool home_run_distance = true;
     /* The least time between two distance announcements. A tuning value. */
-    Clock::duration distance_pace = std::chrono::milliseconds(1000);
+    Clock::duration distance_pace = std::chrono::milliseconds(1500);
 };
 
 class MatchAnnouncer {
