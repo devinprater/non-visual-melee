@@ -1,16 +1,16 @@
 # The port menu's Accessibility category from the main menu: the top level
 # read in its turn down to Resume, Speech off and on again from its own row;
-# Cue settings opened by the gamepad's A, every row read and round to the
+# Cue and sound settings opened by the gamepad's A, every row read and round to the
 # first, never reaching Resume, Cue volume a step down and back by the
 # D-pad, Your position cue off and on again with Left and Right, Preview
 # your position cue played by A and stopped by B, which goes back to the
-# opening row; Cue settings opened again by Right, Up past its first row to
+# opening row; Cue and sound settings opened again by Right, Up past its first row to
 # Stage sounds, Items relative to you, Preview item's position cue and on
 # to Ledge warning distance, a step down and back; Match announcement settings opened by Enter, every row read and
 # round, Voice settings inside it opened by A, every row read and round, Up
 # past its first row to its last, Left on that Preview back to Voice
 # settings' row and B back to the top level; the
-# menu closed by F1 from inside Cue settings and opened again by the
+# menu closed by F1 from inside Cue and sound settings and opened again by the
 # gamepad's Back at the top level; and Resume closing the menu, with the
 # run's a11y.ini checked after each change. Waits on each announcement, so a
 # missing or changed line fails the run. Run with accessibility on but
@@ -46,7 +46,7 @@ wait '"Steering, On, Left and right to change\. The D-pad steps the hand on char
 key Down
 wait '"Cues, On, Left and right to change\. Turns every cue on or off\."$'
 key Down
-wait "\"Cue settings, Enter to open\. Cue volume, and each cue's switch, volume and preview\.\"$"
+wait "\"Cue and sound settings, Enter to open\. Cue volume, each cue's switch, volume and preview, and the game's own sounds: positional sound effects and stage sounds\.\"$"
 key Down
 wait '"Match announcements, On, Left and right to change\. Says what happens in a match: your damage, stocks and pickups in your voice, everyone else.s in the opponents. voice, and the time left and the items that appear on the screen reader\."$'
 key Down
@@ -76,12 +76,12 @@ wait '"Speech on"$'
 wait '\[a11y\] speak queue \(muted\): "Speech, On, Left and right to change\. '
 ini '^speech\.on = on$'
 
-# Cue settings opened with the gamepad's A: its name, then its first row;
+# Cue and sound settings opened with the gamepad's A: its name, then its first row;
 # every row in turn, and round to the first, never reaching Resume.
 gamepad dpdown dpdown dpdown
-wait '"Cue settings, Enter to open\. '
+wait '"Cue and sound settings, Enter to open\. '
 gamepad a
-wait "\"Cue settings\. Cue volume, slider, 100%\. Left and right to adjust\. The loudness of all cues together, under the master volume; the game's sound effect and music volumes leave cues alone\.\"$"
+wait "\"Cue and sound settings\. Cue volume, slider, 100%\. Left and right to adjust\. The loudness of all cues together, under the master volume; the game's sound effect and music volumes leave cues alone\.\"$"
 key Down
 wait '"Your position cue, On, Left and right to change\. A tick that pans with where you are across the stage, rises in pitch the higher you are, and speeds up as the nearest opponent gets closer\."$'
 key Down
@@ -168,14 +168,14 @@ wait '\[a11y\] cue preview: your_position$'
 wait '\[a11y\] cue your position preview start '
 gamepad b
 wait '\[a11y\] cue your position preview stop '
-wait "\"Cue settings, Enter to open\. Cue volume, and each cue's switch, volume and preview\.\"$"
+wait "\"Cue and sound settings, Enter to open\. Cue volume, each cue's switch, volume and preview, and the game's own sounds: positional sound effects and stage sounds\.\"$"
 
-# Cue settings again by Right, on its first row; Up past it wraps to the
+# Cue and sound settings again by Right, on its first row; Up past it wraps to the
 # last, Stage sounds, four more reach Items relative to you, one more
 # reaches Preview item's position cue, and six more Up reach Ledge warning
 # distance, a step down and back up.
 key Right
-wait '"Cue settings\. Cue volume, slider, 100%\. '
+wait '"Cue and sound settings\. Cue volume, slider, 100%\. '
 key Up
 wait '"Stage sounds, On, '
 key Up Up Up Up
@@ -197,7 +197,7 @@ ini '^ledge_warning\.distance = 40$'
 # Enter: its name, then Voice settings, the row opening the submenu inside
 # it; every row in turn, and round to the first.
 key Escape
-wait '"Cue settings, Enter to open\. '
+wait '"Cue and sound settings, Enter to open\. '
 key Down Down
 wait '"Match announcement settings, Enter to open\. '
 key Return
@@ -253,12 +253,12 @@ wait "\"Voice settings, Enter to open\. Your voice and the opponents' voice: eac
 gamepad b
 wait '"Match announcement settings, Enter to open\. The voices, and what is announced: damage, stocks, teammates, the time left and items\."$'
 
-# The menu closed from inside Cue settings by F1, and opened again by the
+# The menu closed from inside Cue and sound settings by F1, and opened again by the
 # gamepad's Back on the category, whose rows open at the top level.
 key Up Up
-wait '"Cue settings, Enter to open\. '
+wait '"Cue and sound settings, Enter to open\. '
 key Return
-wait '"Cue settings\. Cue volume, slider, 100%\. '
+wait '"Cue and sound settings\. Cue volume, slider, 100%\. '
 key F1
 wait '"Back to game"$'
 gamepad back

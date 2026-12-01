@@ -1006,7 +1006,8 @@ constexpr const char* kTestVoiceRow =
 /* A row opening a submenu: its name, how to open it and its description,
  * with no role word. */
 constexpr const char* kCueSettingsRow =
-    "Cue settings, Enter to open. Cue volume, and each cue's switch, volume and preview.";
+    "Cue and sound settings, Enter to open. Cue volume, each cue's switch, volume and preview, and "
+    "the game's own sounds: positional sound effects and stage sounds.";
 constexpr const char* kAnnouncementSettingsRow =
     "Match announcement settings, Enter to open. The voices, and what is announced: damage, "
     "stocks, teammates, the time left and items.";
@@ -1075,9 +1076,10 @@ void accessibility_submenu_moving(Rml::Context& context) {
     page.press();
     assert(page.focused() == page.element("a11y-cues-volume"));
     assert(rmlui_test::level_shown(page.document(), rmlui_test::kCueRows));
-    assert(rmlui_test::title_line(page.document()) == "Cue settings");
+    assert(rmlui_test::title_line(page.document()) == "Cue and sound settings");
     page.frame();
-    assert(page.take() == (std::vector<Output>{interrupt(opening("Cue settings", kCueVolumeRow))}));
+    assert(page.take() ==
+           (std::vector<Output>{interrupt(opening("Cue and sound settings", kCueVolumeRow))}));
     /* Round from the first to the last, and back. */
     page.step(-1);
     assert(page.focused() == page.element("a11y-ledge_warning-distance"));
@@ -1176,7 +1178,8 @@ void accessibility_submenu_words(Rml::Context& context) {
     page.frame();
     assert(page.take() == (std::vector<Output>{interrupt(kCueSettingsRow)}));
     page.press();
-    assert(page.take() == (std::vector<Output>{interrupt(opening("Cue settings", kCueVolumeRow))}));
+    assert(page.take() ==
+           (std::vector<Output>{interrupt(opening("Cue and sound settings", kCueVolumeRow))}));
     /* Up from the first row: the last, not the title line above the first. */
     page.step(-1);
     page.frame();
@@ -1192,7 +1195,7 @@ void accessibility_submenu_words(Rml::Context& context) {
         assert(page.focused() == page.element(rows[i % rows.size()].c_str()));
         const std::vector<Output> said = page.take();
         assert(said.size() == 1 && said[0].interrupt);
-        assert(said[0].text.rfind("Cue settings", 0) == std::string::npos);
+        assert(said[0].text.rfind("Cue and sound settings", 0) == std::string::npos);
     }
     assert(page.focused() == page.element("a11y-cues-volume"));
     /* Escape or B: the opening row. */
@@ -1201,7 +1204,8 @@ void accessibility_submenu_words(Rml::Context& context) {
     assert(page.take() == (std::vector<Output>{interrupt(kCueSettingsRow)}));
     /* Right opens too; Left on a Preview goes back. */
     page.horizontal(1);
-    assert(page.take() == (std::vector<Output>{interrupt(opening("Cue settings", kCueVolumeRow))}));
+    assert(page.take() ==
+           (std::vector<Output>{interrupt(opening("Cue and sound settings", kCueVolumeRow))}));
     page.focus("a11y-gap_warning-preview");
     page.frame();
     page.take();

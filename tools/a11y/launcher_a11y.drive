@@ -1,5 +1,5 @@
 # The launcher's Accessibility category: the top level read in its turn and
-# round to the first, Steering off and on again there; Cue settings opened
+# round to the first, Steering off and on again there; Cue and sound settings opened
 # by Enter, every row read and round to the first, Cue volume a step down
 # and back, Up past its first row to Stage sounds, Items relative to you
 # and on to Preview item's position cue, played, on up to Preview item
@@ -38,7 +38,7 @@ wait '"Steering, On, Left and right to change\. The D-pad steps the hand on char
 key Down
 wait '"Cues, On, Left and right to change\. Turns every cue on or off\."$'
 key Down
-wait "\"Cue settings, Enter to open\. Cue volume, and each cue's switch, volume and preview\.\"$"
+wait "\"Cue and sound settings, Enter to open\. Cue volume, each cue's switch, volume and preview, and the game's own sounds: positional sound effects and stage sounds\.\"$"
 key Down
 wait '"Match announcements, On, Left and right to change\. Says what happens in a match: your damage, stocks and pickups in your voice, everyone else.s in the opponents. voice, and the time left and the items that appear on the screen reader\."$'
 key Down
@@ -59,12 +59,12 @@ wait '\[a11y\] accessibility settings: saved steering\.on = on$'
 wait '"On"$'
 ini '^steering\.on = on$'
 
-# Cue settings opened with Enter: its name, then its first row; every row
+# Cue and sound settings opened with Enter: its name, then its first row; every row
 # in turn, and round to the first, said without the name.
 key Down Down
-wait '"Cue settings, Enter to open\. '
+wait '"Cue and sound settings, Enter to open\. '
 key Return
-wait "\"Cue settings\. Cue volume, slider, 100%\. Left and right to adjust\. The loudness of all cues together, under the master volume; the game's sound effect and music volumes leave cues alone\.\"$"
+wait "\"Cue and sound settings\. Cue volume, slider, 100%\. Left and right to adjust\. The loudness of all cues together, under the master volume; the game's sound effect and music volumes leave cues alone\.\"$"
 key Down
 wait '"Your position cue, On, Left and right to change\. A tick that pans with where you are across the stage, rises in pitch the higher you are, and speeds up as the nearest opponent gets closer\."$'
 key Down
@@ -183,7 +183,7 @@ wait '\[a11y\] cue preview: ledge_warning$'
 wait '\[a11y\] cue ledge left preview start '
 key Left
 wait '\[a11y\] cue ledge left preview stop '
-wait "\"Cue settings, Enter to open\. Cue volume, and each cue's switch, volume and preview\.\"$"
+wait "\"Cue and sound settings, Enter to open\. Cue volume, each cue's switch, volume and preview, and the game's own sounds: positional sound effects and stage sounds\.\"$"
 
 # Match announcement settings opened with Right: its name, then Voice
 # settings, the row opening the submenu inside it; every row in turn, and

@@ -603,12 +603,12 @@ void the_shown_rows_list_in_order_with_each_cues_three() {
         assert((row.value != nullptr) + (row.action != nullptr) + (row.opens != nullptr) == 1);
         names.push_back(row_name(row));
     }
-    assert((
-        names == std::vector<std::string>{"Cues", "<Cue settings>", "Cue volume", "Gap warning",
-                     "Gap warning volume", "[Preview gap warning]", "Wide pan", "Ledge warning",
-                     "Ledge warning volume", "[Preview ledge warning]", "Ledge warning distance"}));
+    assert((names == std::vector<std::string>{"Cues", "<Cue and sound settings>", "Cue volume",
+                         "Gap warning", "Gap warning volume", "[Preview gap warning]", "Wide pan",
+                         "Ledge warning", "Ledge warning volume", "[Preview ledge warning]",
+                         "Ledge warning distance"}));
     const std::vector<a11y::ShownRow>& rows = model.shown();
-    /* Cues on the top level, then the row opening Cue settings, which holds
+    /* Cues on the top level, then the row opening Cue and sound settings, which holds
      * the rest: those a cue's group registers and the shared group's. */
     assert(rows[0].menu == nullptr && rows[1].menu == nullptr && rows[1].opens == &cues.menu());
     assert(cues.menu().key == "cues.settings" && cues.menu().parent == nullptr);

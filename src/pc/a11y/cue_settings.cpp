@@ -38,8 +38,9 @@ CueSettings::CueSettings(ValueModel& model)
       m_on(model.group(kGroup, "All cues")
               .add_switch(SwitchSpec{"on", "Cues", "Turns every cue on or off.", true, true})),
       m_menu(model.group(kGroup, "All cues")
-              .add_menu(MenuSpec{"settings", "Cue settings",
-                  "Cue volume, and each cue's switch, volume and preview."})),
+              .add_menu(MenuSpec{"settings", "Cue and sound settings",
+                  "Cue volume, each cue's switch, volume and preview, and the game's own sounds: "
+                  "positional sound effects and stage sounds."})),
       m_volume(model.group(kGroup, "All cues")
               .in(&m_menu)
               .add_number(NumberSpec{"volume", "Cue volume",

@@ -149,7 +149,7 @@ Options, Sound, choose Stereo rather than Mono.
 
 Some stages make sounds of their own: Corneria's Arwings and Great Fox,
 Mute City's cars, Pokémon Stadium's crowd. Switch Stage sounds off, in the
-accessibility settings under Cue settings, to mute them so the fighters are
+accessibility settings under Cue and sound settings, to mute them so the fighters are
 easier to hear. A stage hazard then comes without its sound, so keep it on
 if you rely on hearing one coming.
 
@@ -212,7 +212,7 @@ These parts of the game are not accessible yet:
 ### First steps in the game
 
 - **Learn the sounds.** In the Accessibility category of the launcher's
-  Settings, or of the port menu (F1 in game), open Cue settings and play each
+  Settings, or of the port menu (F1 in game), open Cue and sound settings and play each
   cue's Preview to hear what it sounds like. Under Match announcement settings,
   Voice settings lets you hear and choose the two voices and set their rate and
   volume.

@@ -33,7 +33,7 @@ struct CueGroup {
 class CueSettings {
 public:
     /* Registers the values for all cues, both shown: the switch, on the
-     * top level, then the row opening Cue settings, the submenu that holds
+     * top level, then the row opening Cue and sound settings, the submenu that holds
      * the cue volume and every cue's rows. */
     explicit CueSettings(ValueModel& model);
 
@@ -42,12 +42,12 @@ public:
      * cue does, its volume and the boost it starts with, and gives it the
      * next cue number. The switch and the volume are shown, followed by an
      * action, Preview, whose group is the cue's id; the boost is a tuning
-     * value. The group is in Cue settings, so a value the cue shows lands
+     * value. The group is in Cue and sound settings, so a value the cue shows lands
      * there too. */
     CueGroup add_cue(const std::string& id, const std::string& title,
         const std::string& description, float default_boost);
     /* Registers a group for values several cues share, with no cue of its
-     * own: no switch, volume or cue number. In Cue settings too. */
+     * own: no switch, volume or cue number. In Cue and sound settings too. */
     ValueGroup add_shared(const std::string& id, const std::string& title);
 
     /* Every level into the engine: once the settings are first read. */
@@ -62,7 +62,7 @@ public:
 
     CueLevel mix_level() const;
     const std::vector<CueValues>& cues() const { return m_cues; }
-    /* Cue settings. */
+    /* Cue and sound settings. */
     const NamedMenu& menu() const { return m_menu; }
 
 private:

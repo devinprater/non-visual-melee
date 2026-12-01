@@ -247,7 +247,7 @@ public:
 
 /* The menus' rows, as the spec's Rows table has them, registered as the
  * game registers them: the switches first, then the cues, every cue's rows
- * in Cue settings (.scratch/accessibility-submenus/spec.md, "The layout"). */
+ * in Cue and sound settings (.scratch/accessibility-submenus/spec.md, "The layout"). */
 void the_menus_rows_are_the_specs_rows() {
     a11y::Speech speech{a11y::Config{false, false}, std::make_unique<NoBridge>()};
     a11y::CueEngine engine{a11y::CueEngineOptions{false, "", ""}};
@@ -276,7 +276,7 @@ void the_menus_rows_are_the_specs_rows() {
                         "speech.on Speech",
                         "steering.on Steering",
                         "cues.on Cues",
-                        "opens cues.settings Cue settings",
+                        "opens cues.settings Cue and sound settings",
                         "cues.volume Cue volume",
                         "your_position.on Your position cue",
                         "your_position.volume Your position cue volume",

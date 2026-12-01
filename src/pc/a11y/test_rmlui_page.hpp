@@ -120,7 +120,7 @@ public:
 
 /* The accessibility settings as pc_a11y_init wires them, enough for the
  * Accessibility category and its submenus, and no file: the switches first;
- * the cues, their shared values in Cue settings with the gap warning and the
+ * the cues, their shared values in Cue and sound settings with the gap warning and the
  * ledge warning with its distance; the match announcements, with Match
  * announcement settings and Voice settings in it, which holds, in place of
  * the voices' rows, a choice of the tests' own, whose options, `voices`, are

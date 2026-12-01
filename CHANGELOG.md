@@ -11,11 +11,11 @@ What changed in each release of Non-Visual Melee, newest first.
   quieter with distance, instead of always playing in the middle. Your own
   fighter's sounds play in the middle, or from where you stand with Sound
   effects relative to you off. While you are knocked out every fighter's sounds come
-  from where they are on the stage. In Cue settings you can switch it off,
+  from where they are on the stage. In Cue and sound settings you can switch it off,
   choose how sounds are placed and set how quiet far ones get.
 - **Stage sounds switch.** (contributed by BlindWizard) Mutes the sounds a stage makes of its own, such
   as Corneria's Arwings or Mute City's cars, so the fighters are easier to
-  hear. In Cue settings. The stage's echo is the separate Reverb setting.
+  hear. In Cue and sound settings. The stage's echo is the separate Reverb setting.
 - **Home-Run Contest.** On its character select each character is named
   with its high score, and the screen's opening also says the total high
   score. In the contest your screen reader says Sandbag's distance as it
@@ -27,6 +27,12 @@ What changed in each release of Non-Visual Melee, newest first.
 - **The pause screen in 1P Mode.** Pausing a 1P mode's match, Training
   aside, says "Paused" and the buttons the screen offers: Z to retry, where
   the mode has it, and L+R+A+Start to leave the match.
+
+### Changed
+
+- **Cue settings is now Cue and sound settings.** The submenu also holds
+  the positional sound effects and Stage sounds, and its description now
+  says so.
 
 ### Fixed
 
