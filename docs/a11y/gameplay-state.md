@@ -451,6 +451,17 @@ A VS match started from character select has items on at the rules' default freq
 
 The Home-Run Contest (`GM_HOME_RUN_CONTEST`) is one match per attempt: Fox, or whoever was chosen, against Sandbag in player slot 1, a CPU that never moves by itself, on a platform with the Home-Run Bat lying behind the player. There is no GO, GAME! or TIME!; the timer counts down from 10 seconds and the match ends only once the contest result is final. `gm_180A.c` runs it: its match init (`fn_80181708`) resets the contest state and makes the distance meter, whose proc (`fn_80180C60`) moves the contest on as well as drawing, and a proc of its own (`fn_80181598`) ends the match.
 
+### The stage's frame
+
+The stage's own init (`grHomeRun_8021C754`) stretches the right camera side and the right blast zone to three times their distance from the camera offset, out to where Sandbag can land. Measured on 2026-11-30 with temporary logging in the tick hook, in world units:
+
+- Platform: x from -45.4 to 51.5.
+- Camera box: x from -87.2 to 41019.8, y from -150.7 to 171.2.
+- Blast zones: x from -364.5 to 41869.1, y from -181.4 to 762.
+- Sandbag after a 368.7 Ft. hit: past x = 1190.
+
+The snapshot marks the stage by its ground kind (`stage_info.grkind`, `Gr_Kind_Homerun`); the cues' pan frame there is in `cues.md`, "Drivers".
+
 ### The distance and its units
 
 - **The distance** is how far Sandbag is past the platform's end. The stage measures it each tick (`grHomeRun_8021EA30`) and keeps it in centimetres (`Ground_801C57F0(0)`), never below 0.

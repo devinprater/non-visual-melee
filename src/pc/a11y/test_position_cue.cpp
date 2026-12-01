@@ -2,7 +2,8 @@
 /* The position cues' driver against hand-written match snapshots on
  * Final Destination's frame as measured (docs/a11y/gameplay-state.md,
  * "Sizes measured"): pan at the centre, between it and the blast zones, at
- * them and beyond, and framed by the camera box instead; pitch midway, at the camera box's top and
+ * them and beyond, and framed by the camera box instead; the Home-Run
+ * Contest's stage framed around its platform; pitch midway, at the camera box's top and
  * the bottom blast zone; a frame with no width; the interval at, between and beyond the near and
  * far distances; no opponent; and when the cue is silent. The opponent's cue: the same mapping on
  * the opponent's position with its own values, its fixed interval, no opponent, the opponent
@@ -82,6 +83,39 @@ void pan_to_the_camera_follows_x() {
     shifted.camera_right = 190.0f;
     assert(near(a11y::stage_pan(shifted, 20.0f, true), 0.0f));
     assert(near(a11y::stage_pan(shifted, 105.0f, true), 0.5f));
+}
+
+/* The Home-Run Contest's stage as measured: its platform from -45.4 to
+ * 51.5, its right sides stretched out to where Sandbag lands. */
+A11yStageFrame home_run() {
+    A11yStageFrame stage{};
+    stage.blast_left = -364.5f;
+    stage.blast_right = 41869.1f;
+    stage.blast_top = 762.0f;
+    stage.blast_bottom = -181.4f;
+    stage.camera_left = -87.2f;
+    stage.camera_right = 41019.8f;
+    stage.camera_top = 171.2f;
+    stage.camera_bottom = -150.7f;
+    stage.home_run = true;
+    return stage;
+}
+
+void the_home_run_stage_pans_around_its_platform() {
+    const A11yStageFrame stage = home_run();
+    /* The camera's left side mirrored, whatever the camera switch says. */
+    for (bool to_camera : {true, false}) {
+        assert(near(a11y::stage_pan(stage, 0.0f, to_camera), 0.0f));
+        assert(near(a11y::stage_pan(stage, -87.2f, to_camera), -1.0f));
+        assert(near(a11y::stage_pan(stage, 87.2f, to_camera), 1.0f));
+        /* The platform's ends about halfway out. */
+        assert(near(a11y::stage_pan(stage, -45.4f, to_camera), -45.4f / 87.2f));
+        assert(near(a11y::stage_pan(stage, 51.5f, to_camera), 51.5f / 87.2f));
+        /* Sandbag in flight: held at the right. */
+        assert(near(a11y::stage_pan(stage, 1191.2f, to_camera), 1.0f));
+    }
+    /* Height keeps the stage's own frame. */
+    assert(near(a11y::stage_pitch(stage, (-181.4f + 171.2f) / 2.0f, 2.0f), 1.0f));
 }
 
 void pitch_follows_y() {
@@ -463,6 +497,7 @@ void the_relative_preview_plays_left_then_right() {
 int main() {
     pan_follows_x();
     pan_to_the_camera_follows_x();
+    the_home_run_stage_pans_around_its_platform();
     pitch_follows_y();
     a_frame_with_no_width_is_the_centre();
     interval_follows_the_distance();

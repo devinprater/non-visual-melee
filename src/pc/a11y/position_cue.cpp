@@ -32,8 +32,18 @@ std::optional<VoiceTargets> centred_pulses(double seconds, float interval) {
 }  // namespace
 
 float stage_pan(const A11yStageFrame& stage, float x, bool to_camera) {
-    const float left = to_camera ? stage.camera_left : stage.blast_left;
-    const float right = to_camera ? stage.camera_right : stage.blast_right;
+    float left = to_camera ? stage.camera_left : stage.blast_left;
+    float right = to_camera ? stage.camera_right : stage.blast_right;
+    if (stage.home_run) {
+        /* Its right sides are where Sandbag lands, so the whole platform
+         * would sound hard left. The camera's left side mirrored about the
+         * stage's origin, which the platform straddles, frames the platform
+         * as the camera box does Final Destination's floor; the blast zone's
+         * would squeeze it into the middle, so the switch is left aside.
+         * Sandbag in flight is held at the right. */
+        left = stage.camera_left;
+        right = -stage.camera_left;
+    }
     return 2.0f * progress(x, left, right) - 1.0f;
 }
 

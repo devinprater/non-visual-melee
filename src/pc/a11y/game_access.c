@@ -31,6 +31,7 @@
 #include <melee/gm/gmvsmelee.h>
 #include <melee/gm/types.h>
 #include <melee/gr/forward.h>
+#include <melee/gr/ground.h>
 #include <melee/gr/stage.h>
 #include <melee/if/ifstatus.h>
 #include <melee/if/types.h>
@@ -1550,6 +1551,7 @@ void a11y_game_match_state(
     stage->camera_right = Stage_GetCamBoundsRightOffset();
     stage->camera_top = Stage_GetCamBoundsTopOffset();
     stage->camera_bottom = Stage_GetCamBoundsBottomOffset();
+    stage->home_run = stage_info.grkind == Gr_Kind_Homerun;
     if (!out->you.out) {
         match_floor_below(you, edge_offset, stage->blast_bottom, &out->below);
     }

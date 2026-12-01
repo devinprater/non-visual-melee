@@ -26,7 +26,7 @@ The maintainer plays the Home-Run Contest with NVDA and judges the wording and p
   - If convenient, check a pause in Classic or Target Test.
 - **The cues.**
   - Time-up: let time run out with Sandbag still in the air. Do the position cues fall silent?
-  - With Position cues follow the camera on, does the platform's pan sound squeezed?
+  - Walking the platform, does your position cue move across the middle? (The pan is framed around the platform here, whatever Position cues follow the camera says.)
 
 ## Done when
 
@@ -50,3 +50,7 @@ The review of 01 to 03 left these for the maintainer; its fixes are in their own
 ### 2026-11-28, CLAUDE.md wording applied (agent)
 
 The maintainer approved the review's three CLAUDE.md points, now applied: the pause screen's status line names the hook alone; the isolation rule's footprint kinds are sub-bullets, the accessor's without its one instance; the Home-Run Contest's line names each snapshot apart.
+
+### 2026-12-01, the cues' pan on the Home-Run stage (agent)
+
+Heard in the play test: every cue placed on the stage, your position cue always, sounded from the left. The stage stretches its right camera side and right blast zone out to where Sandbag lands (about 41,000 units, the platform from -45 to 51), so either pan frame put the whole platform hard left. Fixed: on this stage `stage_pan` mirrors the camera box's left side about the stage's origin, whatever Position cues follow the camera says, so the platform's ends sound about halfway to each side and Sandbag in flight on the right (`docs/a11y/cues.md`, "Drivers"). Listen again: walking between the bat and Sandbag should move your position cue across the middle.
