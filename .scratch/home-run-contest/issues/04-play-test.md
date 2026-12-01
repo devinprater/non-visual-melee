@@ -1,6 +1,6 @@
 # 04 Play test by ear
 
-Status: ready-for-human
+Status: resolved (2026-12-01)
 Type: task
 Blocked by: 01, 02, 03
 
@@ -62,3 +62,7 @@ Heard in the play test: the distance announcements came too often at the old def
 ### 2026-12-01, the bat's cue at time-up (agent)
 
 Heard in the play test: when time ran out with the Home-Run Bat still lying on the platform, your and the opponent's position cues stopped but the item's position cue went on pulsing. The position cues stop because the game turns your input off; the item cues stop at GAME! or TIME!, which the contest never shows. Fixed: the match snapshot now counts the contest's own end of the attempt, time-up or Sandbag's landing (`b76`, added to `gm_a11y_HomeRunState`), as the match decided, so the item cues stop on the same tick as the others (`game_access.c`, `docs/a11y/cues.md`, "The match snapshot"). `home_run_no_distance.drive` now waits for the item cue's stop before "No Distance." Heard again by the maintainer: at time-up all the cues now fall silent together.
+
+### 2026-12-01, play test done
+
+The maintainer play-tested the Home-Run Contest by ear with NVDA. Character select works well. The distance announcements are fine at the new pace, and Match announcements off silencing them while the result is still said is right. The contest result and the pause screen are good, and the pause screen worked in Multi-Man Melee too. The cues work after the fixes in the comments above. The review's open points (the pause line running on, Ready to fight going unsaid, "Record panel" against `CONTEXT.md`, the record rows' shape) need no fixing before acceptance and stay as they stand; the last two are noted on 05, where the panel grows.
