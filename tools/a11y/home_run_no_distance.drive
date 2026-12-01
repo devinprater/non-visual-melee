@@ -1,7 +1,8 @@
 # The Home-Run Contest's "No Distance", on a card of the run's own
 # (drive.py --card): Fox stands still for the whole attempt, so Sandbag never
 # leaves the platform and the meter stays at 0.0 Ft. Time-up turns P1's
-# input off and the game waits for Sandbag to hold still before the result,
+# input off, and the item's position cue, the Home-Run Bat's, stops with the
+# position cues; the game waits for Sandbag to hold still before the result,
 # "No Distance.", with no distance announcement before it; the return to
 # character select keeps Fox's high score at 0.0 Ft.
 #   python tools/a11y/drive.py tools/a11y/home_run_no_distance.drive --card
@@ -38,6 +39,8 @@ press A
 wait ': "Ready to fight\. Press Start\."$'
 press Start
 wait 'cue your position start'
+wait 'cue item position stop' 15
+wait 'cue your position stop' 1
 wait 'speak interrupt \(off\): "No Distance\."$' 20
 absent 'speak interrupt \(off\): "\d+\.\d"$'
 wait ': "Home-Run Contest character select\. Player 1, Fox\. High score 0\.0 Ft\. Total high score 0\.0 Ft\."$' 20

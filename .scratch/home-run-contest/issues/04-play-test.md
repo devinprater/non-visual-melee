@@ -58,3 +58,7 @@ Heard in the play test: every cue placed on the stage, your position cue always,
 ### 2026-12-01, the distance pace (agent)
 
 Heard in the play test: the distance announcements came too often at the old default; 1.5 s between them suited the maintainer, set in their `a11y.ini`. That is now `match_announcements.home_run_distance_pace`'s default (`match_announcement_settings.cpp`, with `MatchAnnouncementValues`' own default to match).
+
+### 2026-12-01, the bat's cue at time-up (agent)
+
+Heard in the play test: when time ran out with the Home-Run Bat still lying on the platform, your and the opponent's position cues stopped but the item's position cue went on pulsing. The position cues stop because the game turns your input off; the item cues stop at GAME! or TIME!, which the contest never shows. Fixed: the match snapshot now counts the contest's own end of the attempt, time-up or Sandbag's landing (`b76`, added to `gm_a11y_HomeRunState`), as the match decided, so the item cues stop on the same tick as the others (`game_access.c`, `docs/a11y/cues.md`, "The match snapshot"). `home_run_no_distance.drive` now waits for the item cue's stop before "No Distance." Heard again by the maintainer: at time-up all the cues now fall silent together.

@@ -472,7 +472,7 @@ The snapshot marks the stage by its ground kind (`stage_info.grkind`, `Gr_Kind_H
 
 `lbl_80472E48`'s bit fields, file-static, by the meter's proc:
 
-- **Watching** (`b76`): time is up (the timer showing 0:00.00, `gm_8016AEEC` and `gm_8016AEFC`), or Sandbag has landed past the edge (`Ground_801C1DC0`, which also sets `b54`). Time-up hides the timer and turns P1's input off (`Player_80031790(0)`).
+- **Watching** (`b76`): time is up (the timer showing 0:00.00, `gm_8016AEEC` and `gm_8016AEFC`), or Sandbag has landed past the edge (`Ground_801C1DC0`, which also sets `b54`). Time-up hides the timer and turns P1's input off (`Player_80031790(0)`), and so does the landing. The match snapshot takes it as the match decided (`cues.md`, "The match snapshot").
 - **Final** (`b32`): after a landing, once the distance has held for 60 ticks; after time-up with no landing, once it has held for 120.
 - **"No Distance"** (`b10`): final at 0, or final after time-up with no landing, whatever the distance. The match-end proc plays its sounds and moves it on to 2, so it is "nonzero", not 1.
 - **The end**: after "No Distance", 240 ticks later or on P1's A after 60; after a distance, the same through its own counter (`xC`), which also raises the character's high score (`x14`, tenths of a metre, saved in centimetres at match exit by `gm_80180BA0`).

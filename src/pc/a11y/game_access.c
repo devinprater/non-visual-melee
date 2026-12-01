@@ -1490,6 +1490,16 @@ static int match_your_slot(int local_port, bool online) {
     return online ? -1 : first_human;
 }
 
+/* The Home-Run Contest's state bits, from the fork's one line in gm_180A.c,
+ * where it is file-static. */
+int gm_a11y_HomeRunState(void);
+enum {
+    A11Y_HOME_RUN_FINAL = 1,       /* b32 */
+    A11Y_HOME_RUN_NO_DISTANCE = 2, /* b10 */
+    A11Y_HOME_RUN_NEW_RECORD = 4,  /* lbl_804D65D4, the new-record decision */
+    A11Y_HOME_RUN_OVER = 8,        /* b76: time-up or Sandbag's landing */
+};
+
 void a11y_game_match_state(
     int local_port, bool online, uint64_t held_mask, float edge_offset, A11yMatchState* out) {
     memset(out, 0, sizeof(*out));
@@ -1513,7 +1523,11 @@ void a11y_game_match_state(
      * leaves it clear. A Training pause holds no GObj list: the fighters'
      * own update stands still on bit 2. */
     out->paused = gm_801A4624() != 0;
-    out->decided = gmVs_GetSceneState()->unk_0 != 0;
+    /* The Home-Run Contest has no GAME! or TIME!: its attempt is over at
+     * time-up or Sandbag's landing, when it turns your input off. */
+    bool home_run_over = gm_GetCurrentGameMode() == GM_HOME_RUN_CONTEST &&
+                         (gm_a11y_HomeRunState() & A11Y_HOME_RUN_OVER) != 0;
+    out->decided = gmVs_GetSceneState()->unk_0 != 0 || home_run_over;
     out->fighters_held = (held_mask & (1ULL << HSD_GOBJ_PLINK_FIGHTER)) != 0;
     match_fighter_state(your_slot, you, &out->you);
 
@@ -1626,15 +1640,6 @@ void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
     out->timer_frames = scene->unk_2C;
     out->you = match_your_slot(local_port, online);
 }
-
-/* The contest state's bits, from the fork's one line in gm_180A.c, where it
- * is file-static. */
-int gm_a11y_HomeRunState(void);
-enum {
-    A11Y_HOME_RUN_FINAL = 1,       /* b32 */
-    A11Y_HOME_RUN_NO_DISTANCE = 2, /* b10 */
-    A11Y_HOME_RUN_NEW_RECORD = 4,  /* lbl_804D65D4, the new-record decision */
-};
 
 void a11y_game_home_run(A11yHomeRun* out) {
     memset(out, 0, sizeof(*out));

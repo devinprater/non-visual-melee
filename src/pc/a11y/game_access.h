@@ -1047,7 +1047,8 @@ typedef struct A11yMatchState {
      * paused; they only hold the fighters. */
     bool paused;
     /* GAME! or TIME! has come (A11yMatchHud.decided): the match is over,
-     * though its last ticks run on. Training never comes to it. */
+     * though its last ticks run on. Training never comes to it. In the
+     * Home-Run Contest, which has neither, time-up or Sandbag's landing. */
     bool decided;
     /* The fighters' updates did not run this tick: paused, or a skipped
      * tick of slow motion. */
