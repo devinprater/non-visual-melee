@@ -5,9 +5,10 @@ Non-Visual Melee is an accessibility fork of
 Bros. Melee. It aims to make the game playable by blind players. Menus are read
 aloud through your screen reader. In a match, announcements in two voices and
 audio cues tell you where you and your opponents are, warn of gaps and ledges,
-keep you up to date on damage and stocks, and lead you to items. You can play
-online over LAN and Direct Connect against both Non-Visual Melee and melee-pc
-players on the same melee-pc version.
+keep you up to date on damage and stocks, and lead you to items. It also makes
+the game's own fighter sounds positional. You can play online over LAN and
+Direct Connect against both Non-Visual Melee and melee-pc players on the same
+melee-pc version.
 
 It doesn't claim parity with sighted players: the game's speed, the precision it
 asks for and the complexity of its stages make that out of reach. Even so, I
@@ -66,8 +67,7 @@ With the features below, these modes are accessible:
   shows: "Z, retry" where the mode lets you start again, as the Home-Run
   Contest, Target Test, Multi-Man Melee and Event Match do, and
   "L+R+A+Start, reset", which leaves the match. Start goes back to the match.
-  Unpausing and retrying say nothing; the audio cues starting again tell you
-  the match is on. A pause in VS. Mode is not read yet.
+   A pause in VS. Mode is not read yet.
 - **Results.** After a match, the results screen says the winner and each
   player by place with a short summary. The D-pad then lets you explore the
   game's detailed statistics: Up and Down read the rows of a page, and Left and
@@ -170,7 +170,7 @@ These parts of the game are not accessible yet:
   - **Adventure.**
   - **Event Match.** Its menu of events is not read.
   - **Stadium:** Target Test. Multi-Man Melee and the Home-Run Contest are
-    accessible.
+    accessible though multi-man results are not yet read.
 - **VS. Mode:** Tournament.
 - **Online:** Ranked and Unranked matchmaking, and the Profile screen.
 - **Trophies:** everything under the Trophies menu.
