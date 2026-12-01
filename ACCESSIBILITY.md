@@ -96,10 +96,10 @@ voice about everyone else, teammates included.
   "No Distance" when Sandbag never left the platform. Opponents' damage says
   Sandbag's damage as you hit it, and the audio cues follow Sandbag and the
   Home-Run Bat as they follow an opponent and an item. The stage reaches far
-  to the right, where Sandbag lands, so cues placed on the stage, your
-  position cue among them, are spread across the platform instead: its ends
-  about halfway to each side, and Sandbag in flight on the right, whatever
-  Position cues follow the camera says.
+  to the right, where Sandbag lands, so here the cues that pan with where
+  things are on the stage, your position cue among them, pan around the
+  platform: its ends sound about halfway to each side, and Sandbag in
+  flight on the right.
 - **The voices.** Windows' own OneCore voices, the ones Narrator uses, Zira
   for you and Mark for the opponents by default.
 - **The settings.** In the accessibility settings you can pick any OneCore

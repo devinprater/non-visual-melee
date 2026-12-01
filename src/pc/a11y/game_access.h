@@ -955,8 +955,8 @@ typedef struct A11yStageFrame {
     float camera_top;
     float camera_bottom;
     /* The Home-Run Contest's stage: its right blast zone and camera side
-     * reach as far as Sandbag can land (grHomeRun_8021C754), about a
-     * hundred times further than the left ones, which are a usual stage's. */
+     * reach as far as Sandbag can land (grHomeRun_8021C754), hundreds of
+     * times further than the left ones, which are a usual stage's. */
     bool home_run;
 } A11yStageFrame;
 

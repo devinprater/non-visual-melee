@@ -66,9 +66,9 @@ struct OpponentMapping {
 
 /* Pan for an x, linear from the left blast zone, -1 and beyond, to the
  * right one, 1 and beyond, or with to_camera from the camera box's left
- * side to its right. No stage's floor is a reference, so every stage maps
- * the same way and a fall past the floor's end keeps moving the pan, up to
- * the frame's side. The Home-Run Contest's stage, stretched to the right,
+ * side to its right. No stage's floor is a reference, so every stage but
+ * the Home-Run Contest's maps the same way and a fall past the floor's end
+ * keeps moving the pan, up to the frame's side. That stage, stretched to the right,
  * is framed instead by its camera box's left side and that side mirrored,
  * whatever to_camera says. */
 float stage_pan(const A11yStageFrame& stage, float x, bool to_camera);
