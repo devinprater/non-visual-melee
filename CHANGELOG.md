@@ -12,7 +12,8 @@ What changed in each release of Non-Visual Melee, newest first.
   flies, then the result: the distance, with "New record" when it beats the
   high score, or "No Distance". Though the stage reaches far to the right,
   your position cue pans across the platform as you move, and Sandbag in
-  flight sounds from the right.
+  flight sounds from the right. The Non-Visual Melee guide has a new
+  Home-Run Contest section that explains the mode and its stage.
 - **The pause screen in 1P Mode.** Pausing a 1P mode's match, Training
   aside, says "Paused" and the buttons the screen offers: Z to retry, where
   the mode has it, and L+R+A+Start to leave the match.

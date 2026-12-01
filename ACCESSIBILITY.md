@@ -89,17 +89,8 @@ voice about everyone else, teammates included.
   reader names each item as it appears.
 - **Time left.** In a timed match, your screen reader says the time left at
   each whole minute and at 30 seconds.
-- **Home-Run Contest.** As Sandbag flies, your screen reader says its
-  distance every so often, the number on the game's distance meter, then the
-  result once Sandbag comes to rest: the distance with its unit ("368.7
-  Ft."), "New record" after it when it beats the character's high score, or
-  "No Distance" when Sandbag never left the platform. Opponents' damage says
-  Sandbag's damage as you hit it, and the audio cues follow Sandbag and the
-  Home-Run Bat as they follow an opponent and an item. The stage reaches far
-  to the right, where Sandbag lands, so here the cues that pan with where
-  things are on the stage, your position cue among them, pan around the
-  platform: its ends sound about halfway to each side, and Sandbag in
-  flight on the right.
+- **Home-Run Contest.** Your screen reader says Sandbag's distance as it
+  flies, and the result. The Home-Run Contest section below has the rest.
 - **The voices.** Windows' own OneCore voices, the ones Narrator uses, Zira
   for you and Mark for the opponents by default.
 - **The settings.** In the accessibility settings you can pick any OneCore
@@ -310,11 +301,6 @@ To choose again, step to your coin, which is named with its character, and
 press A to pick it up, or press B to call it back into your hand. B while
 carrying a coin puts it back where it was.
 
-In the Home-Run Contest each character is named with its high score, the
-best distance anyone has sent Sandbag with it ("Fox. High score 10.4 Ft."),
-and the screen's opening adds the total high score of all the characters
-together.
-
 ### Starting a match against a CPU
 
 1. Step down to player 2's slot button and press A until it says CPU. The CPU
@@ -323,6 +309,41 @@ together.
 2. Set the CPU's level with its slider.
 3. Choose your own character.
 4. Once every slot has a character, press Start. Stage select comes next.
+
+## The Home-Run Contest
+
+The Home-Run Contest, in 1P Mode under Stadium, gives you 10 seconds to send
+Sandbag, a living punching bag, as far as you can. Sandbag never moves or
+fights back. As with any fighter, the more damage it has, the further a hit
+sends it, so you build up its damage first and then finish with your
+strongest hit to the right, such as a smash attack with the Home-Run Bat
+lying on the platform. The distance runs from the platform's right edge
+to where Sandbag lands. Once time is up, or Sandbag has landed, you can no
+longer move.
+
+### The stage
+
+- **The platform.** A small, flat platform in a stadium. You start left of
+  the middle, facing Sandbag in the middle, with the bat behind you at the
+  left edge.
+- **The field.** A long, flat field stretches far to the right, where
+  Sandbag lands.
+- **No deadly edges.** The field lies just below the platform, so the gap and
+  ledge warnings stay silent. A double jump brings you back up.
+- **The cues.** Your position cue pans across the platform, its edges about
+  halfway to each side. The opponent's position cue follows Sandbag, from the
+  right while it flies, and the item's position cue the bat.
+
+### What you hear
+
+- **Character select** names each character with its high score, its best
+  distance so far, and its opening adds the total of them all.
+- **In the contest** there is no "Go": the cues starting tell you the time
+  is running, and the game's announcer counts down the last five seconds.
+  The opponents' voice says Sandbag's damage.
+- **While Sandbag flies** your screen reader says the distance every so
+  often, then the result: the distance, with "New record" when it beats the
+  high score, or "No Distance". Pausing and pressing Z starts a new attempt.
 
 ## Online play
 
