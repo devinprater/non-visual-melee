@@ -23,6 +23,10 @@ included. For questions, bug reports, feature ideas and perhaps finding people
 to play with online, check out Non-Visual
 Melee's [discord channel](https://discord.gg/muRgv2GYHe) on the Accessibility disco server.
 
+Contributions are welcome too: see
+[Contributing to Non-Visual Melee](https://github.com/ohylli/non-visual-melee/blob/master/CONTRIBUTING.md)
+for how to get started.
+
 ## Features
 
 ### What is included
