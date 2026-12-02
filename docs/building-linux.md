@@ -30,9 +30,8 @@ image>` to skip Choose Disc and its file dialog.
 - **Menus** speak through Orca when it is running, otherwise through Speech
   Dispatcher.
 - **Match announcements** speak with eSpeak NG voices, played through the
-  game's own sound. Your voice starts as an American English female voice and
-  the opponents' as the male one; every eSpeak NG voice can be chosen in Voice
-  settings.
+  game's own sound. Your voice and the opponents' voice start as two
+  different voices; every eSpeak NG voice can be chosen in Voice settings.
 
 The rest of the game is as the
 [Non-Visual Melee guide](https://github.com/ohylli/non-visual-melee/blob/master/ACCESSIBILITY.md)

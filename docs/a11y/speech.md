@@ -141,9 +141,9 @@ Porting speech to another platform is mostly a build change: Prism publishes mac
 
 ### Linux
 
-`a11y.cmake`'s Linux branch (x86-64) links `libprism.so`, from Prism's Linux zip or, where `A11Y_PRISM_DIR` names one, from an installed Prism; the zip's library needs `libspiel-1.0.so.1`, which few distributions package, so a Prism built without Spiel is the usual way on those. `melee` gets the rpath `$ORIGIN` and the library is copied beside it. The screen reader is Orca when it runs (Prism ranks it first), else Speech Dispatcher.
+`a11y.cmake`'s Linux branch (x86-64) links `libprism.so`, from Prism's Linux zip or, where `A11Y_PRISM_DIR` names one, from an installed Prism; the zip's library needs `libspiel-1.0.so.1`, which few distributions package, so a Prism built without Spiel is the usual way on those. The screen reader is Orca when it runs (Prism ranks it first), else Speech Dispatcher.
 
-None of Prism's Linux backends (Orca, Speech Dispatcher, Spiel) renders to memory, so the branch names no Prism voice backend and builds `voice_espeak_linux.cpp` instead, which `A11Y_ESPEAK_VOICES` names to the bridge: a `VoiceBridge` on eSpeak NG's synchronous output, returning its 16-bit samples as floats with the silence trimmed at both ends, so the voices, their queues and the cue engine stay as on the other platforms ([ADR-0012](../adr/0012-linux-voices-are-rendered-by-espeak-ng.md)). eSpeak NG has one synthesizer per process, so its two instances are each voice's last voice and rate, applied before each of its renders; every call comes from the voices' worker. The voices listed are eSpeak NG's own, MBROLA's left out, each English one also as a female variant; a parenthesis in a name becomes a comma, since a saved voice's text keeps its language in parentheses.
+None of Prism's Linux backends (Orca, Speech Dispatcher, Spiel) renders to memory, so the branch names no Prism voice backend and builds `voice_espeak_linux.cpp` instead, which `A11Y_ESPEAK_VOICES` names to the bridge: a `VoiceBridge` on eSpeak NG, so the voices, their queues and the cue engine stay as on the other platforms ([ADR-0012](../adr/0012-linux-voices-are-rendered-by-espeak-ng.md)). eSpeak NG has one synthesizer per process, so the bridge keeps each instance's voice and rate and applies them before each render; every call comes from the voices' worker.
 
 ### macOS
 

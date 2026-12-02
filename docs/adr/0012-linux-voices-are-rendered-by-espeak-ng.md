@@ -15,5 +15,5 @@ The voices need a backend that renders a line to memory (ADR-0008). On Linux Pri
 
 - Linux builds need eSpeak NG's library and headers; it is packaged by every major distribution and is often already installed as Speech Dispatcher's default module.
 - eSpeak NG has one synthesizer per process, so the bridge keeps each instance's voice and rate and applies them before each render; the voices' worker is the only caller.
-- The defaults are an American English female variant for your voice and the male voice for the opponents', so the two differ by ear as Zira and Mark do on Windows.
+- The two voices have different defaults, so they differ by ear as Zira and Mark do on Windows.
 - When Prism gains a Linux backend that renders to memory, the branch can name it as `A11Y_VOICE_BACKEND` and this file can go.

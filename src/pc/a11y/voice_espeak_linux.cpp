@@ -87,23 +87,16 @@ class EspeakVoiceBridge final : public VoiceBridge {
 public:
     ~EspeakVoiceBridge() override { close(); }
 
+    /* The bridge's word is an error string, and the worker that calls it is
+     * a std::thread with no handler of its own, so nothing may throw out of
+     * open or render: a throw would end the game instead of leaving the
+     * voices unavailable. */
     std::string open(int count) override {
-        const int rate =
-            espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, nullptr, espeakINITIALIZE_DONT_EXIT);
-        if (rate <= 0) {
+        try {
+            return open_espeak(count);
+        } catch (...) {
             return "eSpeak NG did not start";
         }
-        m_open = true;
-        m_rate = rate;
-        espeak_SetSynthCallback(collect);
-        list_voices();
-        if (m_voices.empty()) {
-            return "eSpeak NG has no voices";
-        }
-        m_instances.assign(
-            static_cast<size_t>(std::max(count, 0)), Instance{default_voice(), kNormalRate});
-        m_applied = Instance{};
-        return {};
     }
 
     void close() override {
@@ -154,9 +147,43 @@ public:
     }
 
     std::string render(int which, std::string_view utf8, RenderedLine& out) override {
+        try {
+            return render_line(which, utf8, out);
+        } catch (...) {
+            return "eSpeak NG could not speak";
+        }
+    }
+
+    void turn() override {}
+
+private:
+    std::string open_espeak(int count) {
+        const int sample_rate =
+            espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, nullptr, espeakINITIALIZE_DONT_EXIT);
+        if (sample_rate <= 0) {
+            return "eSpeak NG did not start";
+        }
+        m_open = true;
+        m_sample_rate = sample_rate;
+        espeak_SetSynthCallback(collect);
+        list_voices();
+        if (m_voices.empty()) {
+            close();
+            return "eSpeak NG has no voices";
+        }
+        m_instances.assign(
+            static_cast<size_t>(std::max(count, 0)), Instance{default_voice(), kNormalRate});
+        m_applied = Instance{};
+        return {};
+    }
+
+    std::string render_line(int which, std::string_view utf8, RenderedLine& out) {
         Instance* instance = find(which);
         if (instance == nullptr || !m_open) {
             return "no such instance";
+        }
+        if (instance->voice < 0 || instance->voice >= static_cast<int>(m_voices.size())) {
+            return "no such voice";
         }
         if (instance->voice != m_applied.voice) {
             const std::string& spec = m_voices[static_cast<size_t>(instance->voice)].spec;
@@ -166,13 +193,14 @@ public:
             m_applied.voice = instance->voice;
             m_applied.rate = -1; /* a new voice resets the rate */
         }
-        if (instance->rate != m_applied.rate) {
-            espeak_SetParameter(espeakRATE, instance->rate, 0);
+        if (instance->rate != m_applied.rate &&
+            espeak_SetParameter(espeakRATE, instance->rate, 0) == EE_OK)
+        {
             m_applied.rate = instance->rate;
         }
         out = RenderedLine{};
         out.channels = 1;
-        out.rate = m_rate;
+        out.rate = m_sample_rate;
         const std::string text(utf8);
         const espeak_ERROR error = espeak_Synth(
             text.c_str(), text.size() + 1, 0, POS_CHARACTER, 0, espeakCHARS_UTF8, nullptr, &out);
@@ -184,17 +212,21 @@ public:
         return {};
     }
 
-    void turn() override {}
-
-private:
-    static int collect(short* wav, int count, espeak_EVENT* events) {
+    /* Called from inside eSpeak's C code during a render, so nothing may
+     * throw out of it either: an exception unwinding through those frames
+     * is undefined. A grow that fails stops this line instead. */
+    static int collect(short* wav, int count, espeak_EVENT* events) noexcept {
         if (wav == nullptr || count <= 0 || events == nullptr || events->user_data == nullptr) {
             return 0;
         }
-        RenderedLine& out = *static_cast<RenderedLine*>(events->user_data);
-        out.samples.reserve(out.samples.size() + static_cast<size_t>(count));
-        for (int i = 0; i < count; i++) {
-            out.samples.push_back(static_cast<float>(wav[i]) / 32768.0f);
+        try {
+            RenderedLine& out = *static_cast<RenderedLine*>(events->user_data);
+            out.samples.reserve(out.samples.size() + static_cast<size_t>(count));
+            for (int i = 0; i < count; i++) {
+                out.samples.push_back(static_cast<float>(wav[i]) / 32768.0f);
+            }
+        } catch (...) {
+            return 1;
         }
         return 0;
     }
@@ -244,7 +276,7 @@ private:
     }
 
     bool m_open = false;
-    int m_rate = 0;
+    int m_sample_rate = 0;
     std::vector<EspeakVoice> m_voices;
     std::vector<Instance> m_instances;
     Instance m_applied;
