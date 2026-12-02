@@ -6,10 +6,12 @@ What changed in each release of Non-Visual Melee, newest first.
 
 ### New
 
-- **Linux.** Non-Visual Melee can be built and played on Linux (x86-64).
+- **Linux.** (contributed by devinprater) Non-Visual Melee can be built and
+  played on Linux (x86-64), community-maintained.
   The menus speak through Orca or Speech Dispatcher, and the match
-  announcements through eSpeak NG voices. The Non-Visual Melee guide's new
-  On Linux section explains the build.
+  announcements through eSpeak NG voices.
+  [Non-Visual Melee on Linux](https://github.com/ohylli/non-visual-melee/blob/master/docs/building-linux.md)
+  explains the build.
 
 ## 0.2.0 (2026-12-01)
 

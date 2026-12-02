@@ -179,9 +179,8 @@ These parts of the game are not accessible yet:
 ## Requirements
 
 - **Windows 10 or 11**, 64-bit. Linux (x86-64) also works when built from
-  source; see [On Linux](https://github.com/ohylli/non-visual-melee/blob/master/ACCESSIBILITY.md#on-linux).
-  melee-pc runs on other systems too, but Non-Visual Melee has not been
-  tested on them.
+  source, with community-maintained support; see
+  [Non-Visual Melee on Linux](https://github.com/ohylli/non-visual-melee/blob/master/docs/building-linux.md).
 - **Your own copy of the game** as a disc image: Super Smash Bros. Melee, USA
   revision 2 (NTSC-U 1.02, game id GALE01), as an `.iso`, `.gcm`, `.ciso` or
   `.rvz` file. No game data comes with Non-Visual Melee. The launcher can
@@ -210,29 +209,6 @@ These parts of the game are not accessible yet:
 4. If you are unsure you have the right disc image, press Verify Disc to check
    it.
 5. Press Play to start the game.
-
-### On Linux
-
-There is no Linux download yet: Non-Visual Melee is built from source with
-the base port's Linux instructions
-([building](https://github.com/ohylli/non-visual-melee/blob/master/docs/building.md)).
-Beyond those it needs the eSpeak NG development files (`libespeak-ng-dev` on
-Debian and Ubuntu).
-
-- **Menus** speak through Orca when it is running, otherwise through Speech
-  Dispatcher.
-- **Match announcements** speak with eSpeak NG voices, played through the
-  game's own sound. Your voice starts as an American English female voice
-  and the opponents' as the male one; every eSpeak NG voice can be chosen
-  in Voice settings.
-- **The screen reader library**, Prism, is downloaded by the build. Its
-  Linux release needs Spiel's client library (`libspiel-1.0.so.1`), which
-  few distributions ship. Without it, build Prism from its source without
-  Spiel and pass its install folder to CMake as `-DA11Y_PRISM_DIR=<folder>`.
-  On NixOS, `nix build github:ethindp/prism/v0.18.2` builds such a Prism.
-
-Start the game from a terminal with `build/melee`, or `build/melee
-<disc image>` to skip Choose Disc and its file dialog.
 
 ### First steps in the game
 
