@@ -13,11 +13,12 @@
 # expects. The build takes seconds, so it is done in the job rather than
 # cached.
 #
-# Not a package job: build.yml's linux job already builds and packages the
-# base port on Ubuntu, and that build links the same Prism the zip provides.
-# This one builds the target with a local Prism and checks the two things the
-# docs warn about, that Prism is found at run time and that nothing needs
-# Spiel.
+# Not a package job: there is no Linux download, and publish in a11y.yml
+# never waits for this workflow. It builds the game with a local Prism,
+# checks the two things the docs warn about, that Prism is found at run time
+# and that nothing needs Spiel, and then runs the base port's disc-free smoke
+# tests and the unit tests, the fork's suites among them, so a change to the
+# speech bridge, the voices or a11y.cmake that breaks Linux shows up here.
 name: Linux a11y
 
 on:
@@ -140,3 +141,20 @@ jobs:
           SDL_AUDIODRIVER: dummy
         run: |
           timeout 120 ./build/melee --version
+
+      # The base port's smoke cases that need no disc and no GPU, on the real
+      # binary with the fork's code in it (build/melee, the script's default).
+      - name: Smoke test (disc-free subset)
+        timeout-minutes: 10
+        env:
+          SDL_AUDIODRIVER: dummy
+        run: python3 tools/smoke_test.py --no-disc
+
+      # The unit tests, the fork's suites (speech, voices, voice settings and
+      # the rest) and the base port's, in the same build directory.
+      - name: Unit tests
+        env:
+          MELEE_TEST_BUILD: ${{ github.workspace }}/build
+        run: |
+          ninja -C build unit_tests
+          ctest --test-dir build -L melee --output-on-failure
