@@ -51,6 +51,13 @@ constexpr void (*kMainQueueTurn)() = run_main_queue;
 constexpr void (*kMainQueueTurn)() = nullptr;
 #endif
 
+#if defined(A11Y_ESPEAK_VOICES)
+/* voice_espeak_linux.cpp, built by a11y.cmake's Linux branch alone: the
+ * voices through eSpeak NG, since no Prism backend there renders to memory. */
+std::unique_ptr<VoiceBridge> make_espeak_voice_bridge();
+const VoiceBackend& espeak_voice_backend();
+#endif
+
 namespace {
 
 /* The voice backends a platform's branch in a11y.cmake may name, by Prism
@@ -317,11 +324,34 @@ std::unique_ptr<ScreenReaderBridge> make_screen_reader_bridge() {
     return std::make_unique<PrismBridge>();
 }
 
+namespace {
+
+#if defined(A11Y_ESPEAK_VOICES)
+/* Whether the voices are eSpeak NG's: a11y.cmake's Linux branch names no
+ * Prism voice backend, so a build with none named falls back to
+ * voice_espeak_linux.cpp. Both readers of the choice ask here. */
+bool use_espeak_voices() {
+    return kBuildBackend == nullptr;
+}
+#endif
+
+}  // namespace
+
 const VoiceBackend& voice_backend() {
+#if defined(A11Y_ESPEAK_VOICES)
+    if (use_espeak_voices()) {
+        return espeak_voice_backend();
+    }
+#endif
     return kBuildBackend != nullptr ? kBuildBackend->values : kNoVoiceBackend;
 }
 
 std::unique_ptr<VoiceBridge> make_voice_bridge() {
+#if defined(A11Y_ESPEAK_VOICES)
+    if (use_espeak_voices()) {
+        return make_espeak_voice_bridge();
+    }
+#endif
     if (kBuildBackend == nullptr) {
         return std::make_unique<NoVoiceBridge>("no voice backend on this platform");
     }

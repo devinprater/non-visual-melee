@@ -182,8 +182,9 @@ These parts of the game are not accessible yet:
 
 ## Requirements
 
-- **Windows 10 or 11**, 64-bit. melee-pc runs on other systems too, but
-  Non-Visual Melee supports only Windows for now.
+- **Windows 10 or 11**, 64-bit. Linux (x86-64) also works when built from
+  source, with community-maintained support; see
+  [Non-Visual Melee on Linux](https://github.com/ohylli/non-visual-melee/blob/master/docs/building-linux.md).
 - **Your own copy of the game** as a disc image: Super Smash Bros. Melee, USA
   revision 2 (NTSC-U 1.02, game id GALE01), as an `.iso`, `.gcm`, `.ciso` or
   `.rvz` file. No game data comes with Non-Visual Melee. The launcher can

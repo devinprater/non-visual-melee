@@ -44,6 +44,11 @@ set_source_files_properties(${CMAKE_CURRENT_LIST_DIR}/fork_version.cpp PROPERTIE
 set(A11Y_PRISM_VERSION v0.18.2)
 set(A11Y_PRISM_SHA256_WINDOWS 31c02e3ef2260b4d3b11fb00132f8eb12bc147b5fb17031b580670b117ba7d23)
 set(A11Y_PRISM_SHA256_MACOS 268cd7aa14e201f3281a35a0e39bd8b7f9085b9e044c2aa49e51ee1556f44062)
+set(A11Y_PRISM_SHA256_LINUX 6f0ad2bcf84f1e67150f83fb260728a170a9754e77da39adccc497925228835f)
+# Linux: an installed Prism (its include/ and lib/libprism.so) instead of the
+# release zip, whose libprism.so needs libspiel, which few distributions ship
+# (NixOS builds one without it from Prism's own flake).
+set(A11Y_PRISM_DIR "" CACHE PATH "Linux: an installed Prism to use instead of the release zip")
 
 # Per-platform Prism wiring. An empty asset means no Prism: the screen reader
 # bridge then compiles as a silent stub. Prism also publishes
@@ -90,6 +95,26 @@ elseif (A11Y_MACOS)
     target_sources(melee PRIVATE ${CMAKE_CURRENT_LIST_DIR}/main_queue_mac.cpp)
     target_compile_definitions(melee PRIVATE A11Y_MAIN_QUEUE_TURN)
     target_link_libraries(melee PRIVATE "-framework CoreFoundation")
+elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
+    # Prism speaks through Orca or Speech Dispatcher. None of its Linux
+    # backends renders to memory, so the voices use eSpeak NG instead
+    # (voice_espeak_linux.cpp) and the branch names no Prism voice backend.
+    if (A11Y_PRISM_DIR)
+        set(A11Y_PRISM_ASSET local)
+        set(A11Y_PRISM_LINK_LIB lib/libprism.so)
+        set(A11Y_PRISM_RUNTIME_LIB lib/libprism.so)
+    else ()
+        set(A11Y_PRISM_ASSET prism-linux-x64.zip)
+        set(A11Y_PRISM_SHA256 ${A11Y_PRISM_SHA256_LINUX})
+        set(A11Y_PRISM_LINK_LIB dynamic/release/lib/libprism.so)
+        set(A11Y_PRISM_RUNTIME_LIB dynamic/release/lib/libprism.so)
+    endif ()
+    set_property(TARGET melee APPEND PROPERTY BUILD_RPATH "$ORIGIN")
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(A11Y_ESPEAK REQUIRED IMPORTED_TARGET espeak-ng)
+    target_sources(melee PRIVATE ${CMAKE_CURRENT_LIST_DIR}/voice_espeak_linux.cpp)
+    target_link_libraries(melee PRIVATE PkgConfig::A11Y_ESPEAK)
+    target_compile_definitions(melee PRIVATE A11Y_ESPEAK_VOICES)
 endif ()
 
 target_sources(melee PRIVATE
@@ -194,8 +219,17 @@ if (A11Y_PRISM_ASSET)
     # The directory name carries the tag, so a bump downloads afresh, and the
     # stamp file marks a finished extraction, so a later configure works
     # offline and an interrupted one retries.
-    set(_prism_dir "${CMAKE_BINARY_DIR}/prism-${A11Y_PRISM_VERSION}")
-    set(_prism_stamp "${_prism_dir}/.extracted")
+    if (A11Y_PRISM_ASSET STREQUAL "local")
+        set(_prism_dir "${A11Y_PRISM_DIR}")
+        set(_prism_stamp "${_prism_dir}/${A11Y_PRISM_LINK_LIB}")
+        if (NOT EXISTS "${_prism_stamp}")
+            message(FATAL_ERROR "a11y: A11Y_PRISM_DIR has no ${A11Y_PRISM_LINK_LIB}: ${_prism_dir}")
+        endif ()
+        message(STATUS "a11y: using the installed Prism in ${_prism_dir}")
+    else ()
+        set(_prism_dir "${CMAKE_BINARY_DIR}/prism-${A11Y_PRISM_VERSION}")
+        set(_prism_stamp "${_prism_dir}/.extracted")
+    endif ()
     if (NOT EXISTS "${_prism_stamp}")
         set(_prism_url
                 "https://github.com/ethindp/prism/releases/download/${A11Y_PRISM_VERSION}/${A11Y_PRISM_ASSET}")

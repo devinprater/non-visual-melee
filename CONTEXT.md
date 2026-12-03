@@ -85,7 +85,7 @@ The fork's subsystem that takes announcements from every feature, writes the spe
 _Avoid_: TTS, narrator, announcer (the game has its own announcer voice: "Ready, go!")
 
 **Voice**:
-A Windows voice the fork speaks with itself, beside the screen reader, so the player hears at once whom an announcement is about. There are two: **your voice**, for what happens to you, and **the opponents' voice**, for what happens to everyone else in the match, teammates included. Everything else stays on the screen reader.
+A voice the fork speaks with itself, beside the screen reader, so the player hears at once whom an announcement is about. There are two: **your voice**, for what happens to you, and **the opponents' voice**, for what happens to everyone else in the match, teammates included. Everything else stays on the screen reader.
 _Avoid_: TTS voice, channel, speaker, narrator, player voice
 
 **Match announcement**:
